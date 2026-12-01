@@ -5,6 +5,9 @@ método propio de desarrollo agéntico, y el mod
 [agentes-spicenode](https://github.com/SPICENODE/agentes-spicenode) que lo empaqueta
 para OpenCode, Claude Code y Codex.
 
+▶ **Presentación online: https://spicenode.github.io/presentacion-agentes/** (pulsa `F`
+para pantalla completa)
+
 | Archivo      | Qué es                                                              |
 | ------------ | ------------------------------------------------------------------- |
 | `index.html` | La presentación (27 diapositivas, un solo archivo HTML)             |
