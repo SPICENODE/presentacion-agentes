@@ -84,6 +84,15 @@ solo la cortinilla «Turno de…»: es la señal para pasar el mando.
 - Definition of Done con comandos verificables.
 - Prohibido dar por hecho lo que no está comprobado.
 
+> **Si hay que explicar qué es un ADR** (frase para decir en voz alta):
+> «Un ADR, *Architecture Decision Record*, es un documento corto que deja por escrito
+> una decisión técnica importante: qué decidimos, por qué y qué alternativas
+> descartamos. Por ejemplo, el ADR-003 fija que la cola de análisis va en PostgreSQL
+> y no en Redis. Así ni una persona ni un agente vuelve a abrir ese debate: lo lee y
+> lo aplica, y eso ahorra tokens y discusiones.»
+>
+> Más detalle en el apartado [¿Qué es un ADR?](#qué-es-un-adr) al final del guion.
+
 ### 9 · Prompt engineering — 1 min
 
 > «Un prompt nuestro no es una petición, es un contrato. Este es el real de la
@@ -252,6 +261,52 @@ resultados, informe y administración.
 - **¿Usasteis estos comandos durante el proyecto?** Usamos el método (capas, prompts,
   agente de Git, `AI_LOG`, relevos); los comandos `/sp-…` lo empaquetaron al final. Su
   primer uso completo es TaskFlow.
+- **¿Qué es un ADR?** Ver el apartado siguiente.
+
+---
+
+## ¿Qué es un ADR?
+
+**ADR** son las siglas de *Architecture Decision Record*: registro de decisión de
+arquitectura. Es un documento breve (una o dos páginas) que deja por escrito **una**
+decisión técnica importante, el motivo y sus consecuencias.
+
+### Qué contiene
+
+| Apartado                    | Qué responde                                              |
+| --------------------------- | --------------------------------------------------------- |
+| Título y número             | Qué se decide (`ADR-003 · Cola durable PostgreSQL…`)       |
+| Estado y fecha              | Aceptada, provisional o sustituida; quién la autorizó      |
+| Contexto                    | Por qué había que decidir y con qué restricciones          |
+| Decisión                    | Qué se elige, en frases concretas                          |
+| Alternativas descartadas    | Qué otras opciones había y por qué no                      |
+| Consecuencias               | Qué implica para el código, el equipo y los agentes        |
+
+### Por qué los usamos
+
+- **Las decisiones no se vuelven a discutir.** Si alguien quiere cambiar una, abre un
+  ADR nuevo que sustituye al anterior; no se cambia en mitad de otra tarea.
+- **Ahorran tokens.** Un agente que lee el ADR aplica la decisión directamente, en vez
+  de explorar el código para deducirla o proponer otra distinta.
+- **Dejan historia.** Dentro de un año se sabe por qué se hizo así, no solo qué se hizo.
+- **Encajan en el método.** Son la capa 5 del contexto por capas: solo se leen cuando
+  la tarea las cita. `/sp-inicio` genera el primero (`ADR-000`, el stack del proyecto).
+
+### Los 7 ADR de SPICENODE
+
+| ADR     | Decisión                                                                 |
+| ------- | ------------------------------------------------------------------------ |
+| ADR-001 | Mantener JWT corto y añadir refresh rotatorio hasheado con revocación     |
+| ADR-002 | Cola durable para el correo de recuperación de contraseña                |
+| ADR-003 | Cola de análisis durable en PostgreSQL (no Redis) para integrar el motor Python |
+| ADR-004 | Evidencia SEO estática opcional                                          |
+| ADR-005 | Evidencia de calidad y optimización estática                             |
+| ADR-006 | Google Identity Services con sesión propia                               |
+| ADR-007 | Calidad detallada aditiva y compatible con los análisis anteriores        |
+
+**Ejemplo para el tribunal**: el ADR-003 explica que el equipo no tenía Redis ni Docker
+en local y que PostgreSQL ya funcionaba, así que la cola de análisis se hizo con filas
+de PostgreSQL. Cualquier agente que toque la cola lo lee y no propone Redis.
 
 ---
 
