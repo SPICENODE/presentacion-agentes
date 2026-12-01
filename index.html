@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>spice node · Desarrollo agéntico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --brand:#e5394f;--brand-2:#ff8391;--brand-deep:#940e2d;--brand-soft:#4a1c25;
+  --bg:#0c0b0b;--bg-2:#131315;--surface:#1a1718;--surface-2:#221e20;
+  --border:#ffffff14;--border-2:#ffffff24;
+  --text:#f9f9f6;--muted:#b5b2ba;--subtle:#8a8590;
+  --ok:#2fbf86;--blue:#5b93ea;--teal:#2bc0aa;--amber:#f0b03a;--violet:#9b82f0;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --sans:'Geist',ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif;
+  --mono:'Geist Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;overflow:hidden;font-feature-settings:'ss01','tnum'}
+
+/* ---------- ambiente ---------- */
+.ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.ambient .glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;transition:transform 1.6s var(--ease),opacity 1.6s var(--ease)}
+.g1{width:52vw;height:52vw;left:-12vw;top:-18vw;background:radial-gradient(circle,#a42a39 0%,transparent 65%)}
+.g2{width:40vw;height:40vw;right:-10vw;bottom:-14vw;background:radial-gradient(circle,#5a0e22 0%,transparent 65%)}
+.g3{width:26vw;height:26vw;right:22vw;top:-8vw;background:radial-gradient(circle,#3c071c 0%,transparent 70%);opacity:.8}
+.grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 75%);opacity:.5}
+.noise{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- chrome ---------- */
+.top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:22px 40px;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:16px}
+.brand svg{width:20px;height:25px}
+.brand b{color:var(--brand)}
+.meta{font-family:var(--mono);font-size:11px;color:var(--subtle);letter-spacing:.14em;text-transform:uppercase}
+.progress{position:fixed;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--brand-deep),var(--brand),var(--brand-2));
+  z-index:10;transition:width .9s var(--ease);box-shadow:0 0 18px var(--brand)}
+.nav{position:fixed;bottom:22px;right:40px;display:flex;gap:10px;align-items:center;z-index:10}
+.nav button{width:38px;height:38px;border-radius:999px;border:1px solid var(--border-2);background:#ffffff08;color:var(--text);cursor:pointer;
+  font-size:16px;transition:background .2s,border-color .2s,transform .2s}
+.nav button:hover{background:var(--brand-soft);border-color:var(--brand)}
+.nav button:active{transform:scale(.94)}
+.nav button:focus-visible{outline:2px solid var(--brand-2);outline-offset:3px}
+.count{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:64px;text-align:right}
+.dots{position:fixed;left:40px;bottom:28px;display:flex;gap:6px;z-index:10}
+.dots i{width:6px;height:6px;border-radius:9px;background:var(--border-2);transition:all .5s var(--ease);cursor:pointer}
+.dots i.on{width:26px;background:var(--brand)}
+
+/* ---------- slides ---------- */
+.deck{position:relative;z-index:1;height:100%}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:96px 9vw 90px;
+  opacity:0;visibility:hidden;transform:translateY(28px) scale(.985);filter:blur(8px);
+  transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease),visibility 0s linear .9s}
+.slide.prev{transform:translateY(-28px) scale(.985)}
+.slide.on{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease),visibility 0s}
+.r{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--i,0) * 90ms + 180ms)}
+.slide.on .r{opacity:1;transform:none}
+
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--brand-2);display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--brand)}
+h1{font-size:clamp(48px,6.6vw,104px);line-height:.95;letter-spacing:-.045em;font-weight:800}
+h2{font-size:clamp(34px,4vw,60px);line-height:1.02;letter-spacing:-.035em;font-weight:750;max-width:20ch}
+h3{font-size:19px;letter-spacing:-.015em;font-weight:650}
+.lead{font-size:clamp(16px,1.35vw,21px);line-height:1.6;color:var(--muted);max-width:62ch;margin-top:22px}
+.red{color:var(--brand)}
+.grad{background:linear-gradient(100deg,#fff 10%,var(--brand-2) 55%,var(--brand) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mono{font-family:var(--mono)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--border-2);font-family:var(--mono);font-size:12px;color:var(--muted);background:#ffffff06}
+.pill .d{width:7px;height:7px;border-radius:9px;background:var(--brand);box-shadow:0 0 10px var(--brand)}
+.row{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:6vw;align-items:center}
+
+.card{position:relative;background:linear-gradient(180deg,#ffffff0a,#ffffff04);border:1px solid var(--border);border-radius:16px;padding:22px 22px 20px;
+  overflow:hidden;transition:border-color .35s,transform .35s var(--ease),background .35s}
+.card:hover{border-color:#e5394f66;transform:translateY(-3px);background:linear-gradient(180deg,#e5394f12,#ffffff04)}
+.card p{color:var(--muted);font-size:14px;line-height:1.55;margin-top:8px}
+.card .k{font-family:var(--mono);font-size:11px;color:var(--brand-2);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;display:block}
+.cards{display:grid;gap:14px;margin-top:38px}
+.c2{grid-template-columns:repeat(2,1fr)}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+
+/* portada */
+.cover h1>span{display:block}
+.mark{width:clamp(70px,7vw,110px);margin-bottom:34px;filter:drop-shadow(0 10px 40px #e5394f55)}
+.mark path{stroke-dasharray:400;stroke-dashoffset:400}
+.slide.on .mark path{animation:draw 2.2s var(--ease) forwards}
+.slide.on .mark path:nth-child(2){animation-delay:.25s}.slide.on .mark path:nth-child(3){animation-delay:.5s}
+@keyframes draw{0%{stroke-dashoffset:400;fill-opacity:0}60%{fill-opacity:0}100%{stroke-dashoffset:0;fill-opacity:1}}
+.tagline{font-family:var(--mono);letter-spacing:.3em;font-size:13px;color:var(--subtle);margin-top:30px;text-transform:uppercase}
+
+/* tokens meter */
+.meter{margin-top:14px;height:10px;border-radius:99px;background:#ffffff0d;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--brand-deep),var(--brand));transition:width 1.6s var(--ease) .6s}
+.slide.on .meter i{width:var(--w)}
+
+/* piramide documental */
+.layers{display:flex;flex-direction:column;gap:10px;align-items:center}
+.layer{display:flex;justify-content:space-between;align-items:center;gap:16px;border-radius:12px;padding:14px 20px;border:1px solid var(--border);
+  background:linear-gradient(90deg,#ffffff08,#ffffff03);font-size:14px}
+.layer b{font-weight:650}
+.layer span{font-family:var(--mono);font-size:11px;color:var(--subtle)}
+.layer.hot{border-color:#e5394f77;background:linear-gradient(90deg,#e5394f2a,#e5394f08)}
+
+/* pipeline */
+.pipe{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:46px}
+.pipe .line{position:absolute;left:4%;right:4%;top:27px;height:2px;background:var(--border)}
+.pipe .line i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--brand-deep),var(--brand),var(--brand-2));transition:transform 2.6s var(--ease) .4s;box-shadow:0 0 14px var(--brand)}
+.slide.on .pipe .line i{transform:scaleX(1)}
+.step{position:relative;text-align:left}
+.step .n{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--bg-2);border:1px solid var(--border-2);
+  font-family:var(--mono);font-weight:600;font-size:14px;margin-bottom:16px;position:relative;z-index:1;transition:all .6s var(--ease)}
+.slide.on .step .n{border-color:var(--brand);box-shadow:0 0 0 6px #e5394f14;transition-delay:calc(var(--i)*380ms + 500ms)}
+.step h3{font-size:15px}
+.step p{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:6px}
+.step code{font-family:var(--mono);font-size:11px;color:var(--brand-2)}
+
+/* ciclo */
+.loop{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.chip{font-family:var(--mono);font-size:12px;padding:10px 12px;border-radius:10px;border:1px dashed var(--border-2);color:var(--muted);text-align:center}
+
+/* code */
+pre{font-family:var(--mono);font-size:12.5px;line-height:1.7;background:#0a090a;border:1px solid var(--border);border-radius:14px;padding:20px 22px;color:#d8d3d6;overflow:auto;
+  box-shadow:0 30px 60px -30px #000}
+pre .c{color:#6f6a70}pre .s{color:#ffb3af}pre .k{color:#8fb6ff}pre .g{color:#5fd6a8}
+.term{position:relative}
+.term::before{content:"● ● ●";position:absolute;top:10px;left:16px;font-size:9px;letter-spacing:3px;color:#ffffff30}
+.term pre{padding-top:34px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+.stat{padding:26px 22px;border-radius:16px;border:1px solid var(--border);background:#ffffff05}
+.stat .v{font-size:clamp(40px,4.4vw,68px);font-weight:800;letter-spacing:-.05em;line-height:1}
+.stat .v small{font-size:.45em;color:var(--brand)}
+.stat .l{color:var(--muted);font-size:13px;margin-top:10px;line-height:1.45}
+
+/* barras */
+.bars{display:grid;gap:18px;margin-top:10px}
+.bar .t{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+.bar .t b{color:var(--text);font-family:var(--mono)}
+.bar .track{height:14px;border-radius:99px;background:#ffffff0a;overflow:hidden}
+.bar .track i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.8s var(--ease);transition-delay:calc(var(--i)*160ms + 500ms)}
+.slide.on .bar .track i{width:var(--w)}
+.bar.a i{background:#5e5a5e}.bar.b i{background:linear-gradient(90deg,var(--brand-deep),var(--brand))}
+.caption{font-family:var(--mono);font-size:11px;color:var(--subtle);margin-top:18px;letter-spacing:.04em}
+
+/* agentes */
+.agent{display:flex;flex-direction:column;gap:10px}
+.agent .hd{display:flex;align-items:center;gap:12px}
+.agent .av{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:13px;color:#fff}
+.agent .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.agent .tags span{font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:99px;background:#ffffff0a;color:var(--muted);border:1px solid var(--border)}
+.agent .tags span.y{color:var(--ok);border-color:#2fbf8640}
+.agent .tags span.n{color:#ff8391;border-color:#e5394f40}
+
+.ex{margin-top:6px;border-radius:12px;border:1px solid var(--border);background:#0a090acc;padding:12px 14px;font-size:12.5px}
+.ex .q{display:block;font-family:var(--mono);font-size:11.5px;color:var(--brand-2);margin-bottom:8px;line-height:1.45}
+.ex .a{color:var(--muted);line-height:1.6}.ex .a b{color:var(--text);font-weight:600}.ex code{font-family:var(--mono);font-size:11px;color:#d8d3d6}
+.c2.cards{gap:12px}
+/* check list */
+.checks{list-style:none;display:grid;gap:12px;margin-top:26px}
+.checks li{display:flex;gap:14px;align-items:flex-start;font-size:15.5px;line-height:1.5;color:var(--muted)}
+.checks li b{color:var(--text);font-weight:600}
+.checks li::before{content:"";flex:none;width:20px;height:20px;margin-top:2px;border-radius:6px;background:var(--brand-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%23ff8391' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;border:1px solid #e5394f55}
+
+/* orbit (tools) */
+.orbit{position:relative;width:min(40vw,460px);aspect-ratio:1;margin:auto}
+.orbit .ring{position:absolute;inset:0;border-radius:50%;border:1px dashed var(--border-2)}
+.orbit .ring.r2{inset:18%}
+.orbit .core{position:absolute;inset:36%;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle,#e5394f40,#e5394f08 70%);
+  border:1px solid #e5394f66;font-weight:700;font-size:14px;box-shadow:0 0 60px #e5394f40}
+.orbit .spin{position:absolute;inset:0;animation:spin 40s linear infinite}
+.orbit .node{position:absolute;transform:translate(-50%,-50%);padding:9px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border-2);
+  font-size:13px;font-weight:600;white-space:nowrap;animation:spin 40s linear infinite reverse;box-shadow:0 10px 30px -10px #000}
+.orbit .node small{display:block;font-family:var(--mono);font-weight:400;font-size:10px;color:var(--subtle)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orbit .node{animation-name:counter}
+@keyframes counter{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(-360deg)}}
+
+.end h1{font-size:clamp(54px,8vw,128px)}
+.kbd{font-family:var(--mono);font-size:11px;padding:2px 7px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:6px;color:var(--muted)}
+
+@media (max-width:1000px){
+  .split,.c3,.c4,.stats,.pipe,.loop{grid-template-columns:1fr 1fr}
+  .slide{padding:90px 6vw 90px;overflow:auto;justify-content:flex-start}
+  .pipe .line{display:none}.orbit{width:70vw}
+}
+html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
+html.calm .mark path{stroke-dashoffset:0}
+@media print{
+  html,body{overflow:visible;height:auto}.slide{position:relative;opacity:1;visibility:visible;transform:none;filter:none;page-break-after:always;min-height:100vh}
+  .r{opacity:1;transform:none}.top,.nav,.dots,.progress{display:none}
+}
+
+/* ================= v3 · pantalla completa, reparto y animaciones ================= */
+:root{--al:#5b93ea;--jo:#e5394f;--ib:#2bc0aa}
+.slide{padding:clamp(84px,10vh,118px) 5vw clamp(72px,9vh,100px)}
+h1{font-size:clamp(52px,7.2vw,150px)}
+h2{font-size:clamp(36px,4.3vw,88px);max-width:26ch}
+h3{font-size:clamp(18px,1.4vw,28px)}
+.lead{font-size:clamp(17px,1.45vw,28px);max-width:74ch;margin-top:clamp(14px,2vh,26px)}
+.eyebrow{font-size:clamp(12px,.82vw,16px);margin-bottom:clamp(16px,2.2vh,28px)}
+.cards{gap:clamp(14px,1.15vw,24px);margin-top:clamp(26px,4vh,56px)}
+.card{padding:clamp(20px,1.6vw,34px);border-radius:clamp(14px,1vw,20px)}
+.card p{font-size:clamp(14px,1.02vw,20px)}
+.card .k{font-size:clamp(11px,.72vw,14px);margin-bottom:clamp(10px,1vh,16px)}
+.split{gap:clamp(36px,4.5vw,96px)}
+pre{font-size:clamp(12.5px,.98vw,19.5px);padding:clamp(18px,1.6vw,30px)}
+.term pre{padding-top:clamp(34px,3vw,46px)}
+.checks{gap:clamp(12px,1.6vh,20px)}
+.checks li{font-size:clamp(15.5px,1.22vw,24px)}
+.checks li::before{width:clamp(20px,1.3vw,26px);height:clamp(20px,1.3vw,26px)}
+.step .n{width:clamp(56px,4vw,78px);height:clamp(56px,4vw,78px);font-size:clamp(14px,1vw,19px)}
+.pipe .line{top:clamp(27px,2vw,39px)}
+.step h3{font-size:clamp(15px,1.2vw,24px)}
+.step p{font-size:clamp(12.5px,.95vw,18px)}
+.chip{font-size:clamp(12px,.85vw,16px);padding:clamp(10px,1.2vh,16px) 12px}
+.stat{padding:clamp(22px,2vw,40px)}
+.stat .v{font-size:clamp(40px,5.4vw,108px)}
+.stat .l{font-size:clamp(13px,1vw,19px)}
+.layer{font-size:clamp(14px,1.12vw,22px);padding:clamp(14px,1.8vh,22px) clamp(18px,1.4vw,28px)}
+.layer span{font-size:clamp(11px,.75vw,14px)}
+.layers{gap:clamp(10px,1.3vh,16px)}
+.bar .t{font-size:clamp(13px,1vw,19px)}
+.bar .track{height:clamp(14px,1.1vw,20px)}
+.pill{font-size:clamp(12px,.8vw,15px);padding:clamp(6px,.7vh,9px) clamp(12px,.9vw,16px)}
+.ex{font-size:clamp(12.5px,.92vw,18px);padding:clamp(12px,1vw,20px)}
+.ex .q{font-size:clamp(11.5px,.84vw,16px)}
+.ex code{font-size:clamp(11px,.8vw,15px)}
+.agent .av{width:clamp(38px,2.6vw,52px);height:clamp(38px,2.6vw,52px);font-size:clamp(13px,.9vw,17px)}
+.agent .tags span{font-size:clamp(10.5px,.72vw,14px)}
+.caption{font-size:clamp(11px,.75vw,14px)}
+.orbit{width:min(44vw,66vh)}
+.orbit .node{font-size:clamp(13px,1vw,19px);padding:clamp(9px,1vh,14px) clamp(14px,1vw,20px)}
+.orbit .core{font-size:clamp(14px,1.1vw,21px)}
+.tagline{font-size:clamp(13px,.9vw,17px)}
+.mark{width:clamp(70px,7.5vw,140px)}
+@media (min-aspect-ratio:16/10){.slide{padding-left:6vw;padding-right:6vw}}
+
+/* presentador */
+.who{display:flex;align-items:center;gap:12px;font-size:clamp(12px,.8vw,15px);position:relative;height:40px;min-width:260px;justify-content:flex-end}
+.who .item{position:absolute;right:0;display:flex;align-items:center;gap:10px;transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.who .item.out{opacity:0;transform:translateY(-14px)}
+.who .item.in{opacity:0;transform:translateY(14px)}
+.who .av{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:11px;color:#fff;background:var(--pc);box-shadow:0 0 18px color-mix(in srgb,var(--pc) 60%,transparent)}
+.who .item{white-space:nowrap}.who .nm{font-weight:650}.who .rl{font-family:var(--mono);font-size:.85em;color:var(--subtle);letter-spacing:.1em;text-transform:uppercase}
+.dots i.al{background:#5b93ea44}.dots i.jo{background:#e5394f44}.dots i.ib{background:#2bc0aa44}
+.dots i.on.al{background:var(--al)}.dots i.on.jo{background:var(--jo)}.dots i.on.ib{background:var(--ib)}
+.handoff{position:fixed;inset:0;z-index:20;pointer-events:none;display:grid;place-items:center;opacity:0}
+.handoff .wipe{position:absolute;inset:0;background:linear-gradient(110deg,transparent 0%,color-mix(in srgb,var(--pc) 35%,#0c0b0b) 40%,#0c0b0bf2 60%,transparent 100%);transform:translateX(-110%)}
+.handoff .txt{position:relative;text-align:center;opacity:0;transform:scale(.94)}
+.handoff .txt small{display:block;font-family:var(--mono);letter-spacing:.3em;text-transform:uppercase;font-size:clamp(12px,.9vw,16px);color:var(--muted);margin-bottom:12px}
+.handoff .txt b{font-size:clamp(48px,6vw,120px);letter-spacing:-.05em;font-weight:800;color:#fff}
+.handoff .txt b i{font-style:normal;color:var(--pc)}
+.handoff .txt em{display:block;font-style:normal;font-family:var(--mono);color:var(--pc);margin-top:10px;font-size:clamp(12px,.9vw,16px);letter-spacing:.2em;text-transform:uppercase}
+.handoff.play{animation:ho-fade 1.5s var(--ease) forwards}
+.handoff.play .wipe{animation:ho-wipe 1.5s cubic-bezier(.7,0,.2,1) forwards}
+.handoff.play .txt{animation:ho-txt 1.5s var(--ease) forwards}
+@keyframes ho-fade{0%,100%{opacity:0}8%,85%{opacity:1}}
+@keyframes ho-wipe{0%{transform:translateX(-110%)}45%{transform:translateX(0)}100%{transform:translateX(110%)}}
+@keyframes ho-txt{0%,20%{opacity:0;transform:scale(.94) translateY(10px)}35%,72%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.03) translateY(-8px)}}
+
+/* equipo */
+.person{text-align:left;display:flex;flex-direction:column;gap:6px;border-color:color-mix(in srgb,var(--pc) 30%,transparent)}
+.person .big-av{width:clamp(64px,5vw,96px);height:clamp(64px,5vw,96px);border-radius:22px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;
+  font-size:clamp(20px,1.6vw,30px);background:linear-gradient(135deg,var(--pc),color-mix(in srgb,var(--pc) 40%,#000));margin-bottom:14px;box-shadow:0 18px 50px -14px var(--pc)}
+.person h3{font-size:clamp(22px,1.9vw,38px)}.person h3 small{font-family:var(--mono);font-size:.45em;color:var(--subtle);font-weight:400;margin-left:6px}
+.person .k{color:var(--pc)!important;margin:4px 0 0!important}
+.person .slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:14px}
+.person .slots span{font-family:var(--mono);font-size:clamp(10.5px,.75vw,14px);padding:4px 10px;border-radius:99px;border:1px solid color-mix(in srgb,var(--pc) 40%,transparent);color:var(--text)}
+.person.lead-card{background:linear-gradient(180deg,#e5394f1f,#ffffff05);transform-origin:bottom}
+.slide.on .person.lead-card{animation:lift 1.2s var(--ease) 1s both}
+@keyframes lift{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+.person .badge{position:absolute;top:clamp(18px,1.4vw,28px);right:clamp(18px,1.4vw,28px);font-family:var(--mono);font-size:clamp(10px,.72vw,13px);letter-spacing:.14em;text-transform:uppercase;
+  padding:5px 10px;border-radius:99px;background:var(--brand);color:#fff;box-shadow:0 0 24px #e5394f88;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 6px #e5394f44}}
+
+/* arquitectura */
+.arch{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:0;margin-top:clamp(24px,3.6vh,48px)}
+.anode{border:1px solid var(--border-2);border-radius:clamp(14px,1vw,20px);padding:clamp(18px,1.4vw,30px);background:linear-gradient(180deg,#ffffff0c,#ffffff03)}
+.anode.hot{border-color:#e5394f88;background:linear-gradient(180deg,#e5394f22,#ffffff03)}
+.anode .k{font-family:var(--mono);font-size:clamp(11px,.72vw,14px);letter-spacing:.12em;text-transform:uppercase;color:var(--brand-2)}
+.anode h3{margin:8px 0 12px}
+.anode ul{list-style:none;display:grid;gap:8px}
+.anode li{font-size:clamp(13px,.95vw,19px);color:var(--muted);line-height:1.45;padding-left:14px;position:relative}
+.anode li::before{content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;border-radius:9px;background:var(--brand)}
+.anode code,.lane code,.relay code,.card code{font-family:var(--mono);font-size:.88em;color:#ffcfd4}
+.conn{position:relative;width:clamp(46px,4.2vw,90px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
+.conn span{font-family:var(--mono);font-size:clamp(9.5px,.66vw,13px);color:var(--subtle);white-space:nowrap;writing-mode:horizontal-tb}
+.conn i{display:block;width:100%;height:2px;background:repeating-linear-gradient(90deg,var(--brand) 0 8px,transparent 8px 14px);background-size:28px 2px;animation:flow 1s linear infinite;position:relative}
+.conn i::after{content:"";position:absolute;right:-2px;top:-4px;border:5px solid transparent;border-left:7px solid var(--brand)}
+@keyframes flow{to{background-position:28px 0}}
+
+/* CI */
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.15vw,24px);margin-top:clamp(24px,3.6vh,48px)}
+.lane{border:1px solid var(--border);border-radius:clamp(14px,1vw,20px);padding:clamp(18px,1.5vw,30px);background:#ffffff06}
+.lane .k{font-family:var(--mono);font-size:clamp(11px,.72vw,14px);letter-spacing:.12em;text-transform:uppercase;color:var(--brand-2)}
+.lane h3{margin:6px 0 14px}
+.jobs{list-style:none;display:grid;gap:clamp(8px,1.2vh,14px)}
+.jobs li{display:flex;gap:12px;align-items:center;font-size:clamp(13px,.98vw,19px);color:var(--muted)}
+.jobs li::before{content:"";flex:none;width:clamp(16px,1.1vw,22px);height:clamp(16px,1.1vw,22px);border-radius:50%;border:2px solid var(--border-2);border-top-color:var(--amber);animation:spin .8s linear infinite}
+.slide.on .jobs li::before{animation:spin .8s linear infinite,ok .01s linear forwards;animation-delay:0s,calc(var(--j)*.45s + .9s)}
+@keyframes ok{to{border-color:var(--ok);background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat;transform:none}}
+.gate{display:flex;align-items:center;gap:0;margin-top:clamp(16px,2.6vh,30px)}
+.gate i{flex:1;height:2px;min-width:20px;background:linear-gradient(90deg,var(--brand-deep),var(--brand));transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease)}
+.slide.on .gate i{transform:scaleX(1)}
+.slide.on .gate i:nth-of-type(1){transition-delay:3.6s}.slide.on .gate i:nth-of-type(2){transition-delay:4.2s}.slide.on .gate i:nth-of-type(3){transition-delay:4.8s}
+.g-step{border:1px solid var(--border-2);border-radius:12px;padding:clamp(10px,1.2vh,16px) clamp(14px,1vw,22px);background:var(--bg-2)}
+.g-step b{display:block;font-size:clamp(14px,1vw,20px)}.g-step span{font-family:var(--mono);font-size:clamp(10.5px,.72vw,14px);color:var(--subtle)}
+.g-step.hot{border-color:var(--brand);box-shadow:0 0 0 6px #e5394f14}
+
+/* fragmentación */
+.fuel{margin-top:clamp(22px,3.4vh,44px)}
+.fuel .zones,.fuel .ticks{display:grid;grid-template-columns:2fr 1fr 1fr;font-family:var(--mono);font-size:clamp(11px,.78vw,15px);letter-spacing:.12em;text-transform:uppercase}
+.fuel .zones{margin-bottom:10px}.fuel .z1{color:var(--ok)}.fuel .z2{color:var(--amber)}.fuel .z3{color:var(--brand-2)}
+.fuel .ticks{grid-template-columns:2fr 1fr 1fr 0fr;color:var(--subtle);margin-top:8px}.fuel .ticks span:last-child{text-align:right;white-space:nowrap}
+.tank{position:relative;height:clamp(18px,1.6vw,30px);border-radius:99px;overflow:visible;
+  background:linear-gradient(90deg,#2fbf8626 0 50%,#f0b03a26 50% 75%,#e5394f2e 75% 100%);border:1px solid var(--border-2)}
+.tank{background:linear-gradient(90deg,#2fbf86 0%,#7bd389 40%,#f0b03a 55%,#f0b03a 70%,#e5394f 80%,#e5394f 100%)!important}
+.tank .lvl{position:absolute;right:0;top:-1px;bottom:-1px;border-radius:0 99px 99px 0;width:0;background:#141213;box-shadow:inset 0 0 0 1px var(--border-2)}
+.tank .mk{position:absolute;top:50%;width:clamp(18px,1.4vw,26px);height:clamp(18px,1.4vw,26px);border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 0 6px #ffffff22,0 0 24px #fff8;left:100%}
+.slide.on .tank .lvl{animation:drain 9s cubic-bezier(.45,0,.55,1) 1s infinite}
+.slide.on .tank .mk{animation:drainmk 9s cubic-bezier(.45,0,.55,1) 1s infinite}
+@keyframes drain{0%{width:0}70%{width:94%}85%{width:94%}100%{width:0}}
+@keyframes drainmk{0%{left:100%}70%{left:6%}85%{left:6%}100%{left:100%}}
+.relay{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.15vw,24px);margin-top:clamp(14px,2vh,24px)}
+.relay>div{border:1px dashed var(--border-2);border-radius:14px;padding:clamp(12px,1.1vw,20px)}
+.relay .k{font-family:var(--mono);font-size:clamp(11px,.72vw,14px);color:var(--brand-2);letter-spacing:.1em}
+.relay p{font-size:clamp(13px,.95vw,18px);color:var(--muted);margin-top:6px;line-height:1.5}
+
+/* animaciones extra */
+.w{display:inline-block;opacity:0;transform:translateY(.42em) rotate(1.5deg);filter:blur(8px);
+  transition:opacity .7s var(--ease),transform .9s var(--ease),filter .8s var(--ease);transition-delay:var(--wd,0s)}
+.slide.on .w{opacity:1;transform:none;filter:none}
+h1.r,h2.r{opacity:1;transform:none}
+.ln{display:inline-block;min-height:1.2em;opacity:0;transform:translateX(-10px);transition:opacity .45s var(--ease),transform .45s var(--ease);transition-delay:calc(var(--li)*65ms + 450ms)}
+.slide.on .ln{opacity:1;transform:none}
+.caret{display:inline-block;width:.6em;height:1.1em;vertical-align:-2px;background:var(--brand-2);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.card,.anode,.lane,.stat{--mx:50%;--my:50%;will-change:transform}
+.card::after,.anode::after,.lane::after,.stat::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(420px circle at var(--mx) var(--my),#e5394f22,transparent 45%)}
+.card:hover::after,.anode:hover::after,.lane:hover::after,.stat:hover::after{opacity:1}
+.anode,.lane,.stat{position:relative;overflow:hidden;transition:border-color .35s,transform .35s var(--ease)}
+.stat::before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff14,transparent);transform:skewX(-18deg)}
+.slide.on .stat::before{animation:shine 3.5s var(--ease) 1.6s infinite}
+@keyframes shine{0%{left:-60%}40%,100%{left:130%}}
+#embers{position:absolute;inset:0;width:100%;height:100%}
+.slide.on .eyebrow::before{animation:grow 1s var(--ease) both .2s}
+@keyframes grow{from{width:0}to{width:28px}}
+.slide.on .grad{background-size:200% 100%;animation:sheen 6s ease-in-out infinite}
+@keyframes sheen{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+.grad{background-image:linear-gradient(100deg,#fff 10%,var(--brand-2) 40%,var(--brand) 60%,#fff 90%)}
+
+@media (max-width:1000px){.arch{grid-template-columns:1fr}.conn{width:auto;height:40px}.conn i{width:2px;height:100%}.lanes,.relay{grid-template-columns:1fr}.gate{flex-wrap:wrap}.who .rl{display:none}}
+html.calm .w,html.calm .ln{opacity:1!important;transform:none!important;filter:none!important}
+html.calm .handoff{display:none}
+html.calm .tank .lvl{width:40%}
+html.calm .tank .mk{left:40%}
+.tank .mk{display:none}
+.tank .lvl::before{content:"";position:absolute;left:0;top:50%;width:clamp(18px,1.4vw,26px);height:clamp(18px,1.4vw,26px);border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 0 6px #ffffff22,0 0 24px #fff8}
+html.calm .tank .lvl{width:60%}
+
+/* gráficas */
+.cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.15vw,24px);margin-top:clamp(18px,2.6vh,32px)}
+.cstats .stat{padding:clamp(16px,1.4vw,28px)}.cstats .stat .v{font-size:clamp(36px,3.8vw,76px)}
+.cstats .stat .l b{color:var(--text)}
+.hotstat{border-color:#e5394f88;background:linear-gradient(180deg,#e5394f22,#ffffff05)}
+.cchart{position:relative;margin-top:clamp(28px,4vh,48px);height:clamp(170px,26vh,300px);border-bottom:1px solid var(--border-2)}
+.cbars{position:absolute;inset:0;display:grid;grid-template-columns:repeat(32,1fr);gap:clamp(3px,.35vw,8px);align-items:end}
+.cb{position:relative;height:100%;display:flex;align-items:flex-end}
+.cb i{display:block;width:100%;height:var(--h);min-height:2px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#8a8590,#4a4549);
+  transform:scaleY(0);transform-origin:bottom;transition:transform 1s cubic-bezier(.34,1.56,.64,1);transition-delay:calc(var(--k)*45ms + .7s);position:relative}
+.cb i b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:clamp(9px,.65vw,13px);color:var(--muted);font-weight:500;padding-bottom:4px;opacity:0;transition:opacity .4s;transition-delay:calc(var(--k)*45ms + 1.5s)}
+.slide.on .cb i{transform:scaleY(1)}.slide.on .cb i b{opacity:1}
+.cb.bar0 i{background:linear-gradient(180deg,var(--al),#2c4f8a)}
+.cb.bar1 i{background:linear-gradient(180deg,var(--brand-2),var(--brand-deep));box-shadow:0 0 30px #e5394f88}
+.cb.bar1 i b{color:#fff;font-weight:700;font-size:clamp(11px,.85vw,16px)}
+.cb span{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:clamp(9px,.62vw,12px);color:var(--subtle);white-space:nowrap}
+.cb:hover i{filter:brightness(1.3)}
+.callout{position:absolute;left:calc(100% / 32 * 2);top:-6px;transform:translateX(0);font-size:clamp(12px,.9vw,17px);padding:6px 12px;border-radius:10px;background:#1d1214;border:1px solid #e5394f66;white-space:nowrap;
+  opacity:0;transition:opacity .6s,transform .6s var(--ease);transition-delay:2.4s;z-index:2}
+.callout b{color:var(--brand-2);font-family:var(--mono);margin-right:8px}
+.slide.on .callout{opacity:1;transform:translateX(16px)}
+.cweeks{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(8px,.8vw,16px);margin-top:clamp(34px,4.6vh,52px)}
+.cweeks div{border:1px solid var(--border);border-radius:12px;padding:clamp(8px,1vh,14px) clamp(10px,.9vw,16px);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cweeks span{font-family:var(--mono);font-size:clamp(10px,.7vw,13px);color:var(--subtle)}.cweeks b{font-size:clamp(16px,1.3vw,26px)}
+.cweeks div:first-child{border-color:#e5394f66;background:#e5394f12}
+.lwrap{border:1px solid var(--border);border-radius:clamp(14px,1vw,20px);padding:clamp(14px,1.2vw,26px);background:#ffffff05}
+.lchart{display:block;width:100%;height:auto;max-height:62vh;overflow:visible}
+.lchart .grid line{stroke:#ffffff26;stroke-dasharray:3 5}.lchart .grid text{fill:#a49ea6;font-family:var(--mono);font-size:15px}
+.lchart .ln1,.lchart .ln2{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 3.2s cubic-bezier(.65,0,.35,1) .6s}
+.lchart .ln1{stroke:var(--ib);filter:drop-shadow(0 0 6px #2bc0aa99)}.lchart .ln2{stroke:var(--brand);filter:drop-shadow(0 0 6px #e5394f99);transition-delay:.9s}
+.slide.on .lchart .ln1,.slide.on .lchart .ln2{stroke-dashoffset:0}
+.lchart .ar{opacity:0;transition:opacity 1.2s ease 2.6s}.slide.on .lchart .ar{opacity:1}
+.lchart .pt{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .5s cubic-bezier(.34,1.56,.64,1),opacity .3s;transition-delay:calc(var(--k)*95ms + .8s);stroke:#0c0b0b;stroke-width:2;cursor:pointer}
+.lchart .p1{fill:var(--ib)}.lchart .p2{fill:var(--brand);transition-delay:calc(var(--k)*95ms + 1.1s)}
+.slide.on .lchart .pt{opacity:1;transform:scale(1)}
+.slide.on .lchart .pt:hover{transform:scale(1.8);transition-delay:0s}
+.lchart .scan{stroke:#ffffff66;stroke-width:1.5;opacity:0}
+.slide.on .lchart .scan{animation:scan 3.2s cubic-bezier(.65,0,.35,1) .6s forwards}
+@keyframes scan{0%{opacity:1;transform:translateX(40px)}95%{opacity:1}100%{opacity:0;transform:translateX(990px)}}
+.legend{display:grid;gap:clamp(10px,1.4vh,18px);margin-top:clamp(20px,3vh,36px)}
+.legend div{display:flex;align-items:center;gap:14px;font-size:clamp(15px,1.15vw,22px);color:var(--muted)}
+.legend i{width:clamp(14px,1vw,20px);height:clamp(14px,1vw,20px);border-radius:5px;flex:none}
+.legend b{font-size:clamp(30px,2.8vw,56px);color:var(--text);letter-spacing:-.04em;min-width:2.2ch}
+html.calm .cb i,html.calm .lchart .pt{transform:none!important}html.calm .lchart path{stroke-dashoffset:0!important}html.calm .lchart .ar,html.calm .callout,html.calm .cb i b{opacity:1!important}
+
+.legend.two div{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}.legend.two div i{grid-row:span 2}.legend.two b{min-width:0}.legend.two div>span{font-size:clamp(13px,.95vw,18px)}
+.miles{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.miles span{font-family:var(--mono);font-size:clamp(11px,.75vw,14px);color:var(--muted);padding:5px 10px;border-radius:99px;border:1px solid #2bc0aa44}.miles b{color:#7fe0d0;margin-right:8px}
+
+.xchart{display:block;width:100%;height:auto;max-height:64vh;overflow:visible}
+.xchart .grid line{stroke:#ffffff26;stroke-dasharray:3 5}.xchart .grid text{fill:#a49ea6;font-family:var(--mono);font-size:14px}.xchart .grid .rt{fill:#5fd6c4}
+.xchart .rv{transform:scaleX(0);transform-origin:left;transition:transform 3.4s cubic-bezier(.65,0,.35,1) .5s}
+.slide.on .xchart .rv{transform:scaleX(1)}
+.xchart .xl{fill:none;stroke:var(--amber);stroke-width:3.5;stroke-linejoin:round;filter:drop-shadow(0 0 6px #f0b03a99)}
+.xchart .cd{fill:var(--amber);stroke:#0c0b0b;stroke-width:2}
+.xchart .tb rect{fill:url(#gt);transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform 1s cubic-bezier(.34,1.56,.64,1);transition-delay:calc(var(--k)*.55s + 1.2s);filter:drop-shadow(0 0 10px #2bc0aa66)}
+.xchart .tb text{opacity:0;transition:opacity .5s,transform .5s var(--ease);transition-delay:calc(var(--k)*.55s + 1.9s);transform:translateY(8px)}
+.xchart .tv{fill:#fff;font-weight:700;font-size:20px;font-family:var(--sans)}.xchart .tl{fill:#7fe0d0;font-family:var(--mono);font-size:12px}
+.slide.on .xchart .tb rect{transform:scaleY(1)}.slide.on .xchart .tb text{opacity:1;transform:none}
+html.calm .xchart .rv,html.calm .xchart .tb rect{transform:none!important}html.calm .xchart .tb text{opacity:1!important}
+
+/* v6: consumo real y contexto apilado */
+.usage{margin-top:clamp(14px,2vh,22px);border:1px solid #e5394f55;border-radius:clamp(14px,1vw,20px);padding:clamp(14px,1.2vw,24px);background:linear-gradient(180deg,#e5394f14,#ffffff04)}
+.usage .k{font-family:var(--mono);font-size:clamp(11px,.75vw,14px);letter-spacing:.12em;text-transform:uppercase;color:var(--brand-2)}
+.ug{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,.8vw,14px);margin-top:12px}
+.ug div{border:1px solid var(--border);border-radius:12px;padding:clamp(10px,.9vw,16px);background:#0c0b0b88}
+.ug div.hot{border-color:#2fbf8666;background:#2fbf8612}
+.ug b{display:block;font-size:clamp(20px,1.7vw,34px);letter-spacing:-.04em;line-height:1}
+.ug div.hot b{color:#5fd6a8}
+.ug div>span{display:block;font-size:clamp(11.5px,.82vw,16px);color:var(--muted);margin-top:6px;line-height:1.35}
+.ug em{font-style:normal;color:var(--text)}
+.ubar{position:relative;margin-top:12px;height:clamp(22px,2vw,30px);border-radius:99px;background:#e5394f;overflow:hidden;display:flex;align-items:center}
+.ubar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#1f8f66,#2fbf86);transition:width 2s var(--ease) 1.2s}
+.slide.on .ubar i{width:var(--w)}
+.ubar span,.ubar em{position:relative;font-family:var(--mono);font-size:clamp(10.5px,.72vw,13px);color:#fff;padding:0 12px}
+.ubar em{margin-left:auto;font-style:normal;color:#ffe3e6}
+.xchart .sb{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform .9s cubic-bezier(.34,1.4,.64,1);transition-delay:calc(var(--k)*70ms + .5s)}
+.slide.on .xchart .sb{transform:scaleY(1)}
+.xchart .sb rect{stroke:#0c0b0b;stroke-width:.6}
+.xchart .sb:hover{filter:brightness(1.35)}
+.xchart .bt{fill:#fff;font-family:var(--mono);font-size:13px;font-weight:600;opacity:0;transition:opacity .4s;transition-delay:calc(var(--k)*70ms + 1.2s)}
+.slide.on .xchart .bt{opacity:1}
+.xchart .tl{fill:none;stroke:#2bc0aa;stroke-width:3.5;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 8px #2bc0aa);transition:stroke-dashoffset 2.6s cubic-bezier(.65,0,.35,1) 2.6s}
+.slide.on .xchart .tl{stroke-dashoffset:0}
+.xchart .td circle{fill:#2bc0aa;stroke:#0c0b0b;stroke-width:2.5}
+.xchart .td{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.4);transition:opacity .4s,transform .6s cubic-bezier(.34,1.56,.64,1);transition-delay:calc(var(--k)*.4s + 2.8s)}
+.slide.on .xchart .td{opacity:1;transform:none}
+.xchart .td text{fill:#fff;font-weight:700;font-size:18px;font-family:var(--sans);paint-order:stroke;stroke:#0c0b0b;stroke-width:5px;stroke-linejoin:round}.xchart .td tspan{fill:#9ff0e2;font-family:var(--mono);font-size:13px;font-weight:600}
+.clegend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px}
+.clegend span{display:flex;align-items:center;gap:7px;font-size:clamp(11.5px,.8vw,15px);color:var(--muted)}
+.clegend i{width:12px;height:12px;border-radius:3px}.clegend i.tli{height:3px;width:18px;background:#2bc0aa;border-radius:2px}
+html.calm .xchart .sb,html.calm .xchart .td{transform:none!important;opacity:1!important}html.calm .xchart .tl{stroke-dashoffset:0!important}html.calm .xchart .bt{opacity:1!important}
+
+/* v7: método en comandos y caso TaskFlow */
+.step .cmd{display:inline-block;margin:2px 0 4px;font-family:var(--mono);font-size:clamp(11px,.78vw,15px);color:var(--brand-2);background:#e5394f18;border:1px solid #e5394f44;border-radius:7px;padding:2px 8px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,.9vw,18px);margin-top:clamp(20px,3vh,40px)}
+.mcmd{border:1px solid var(--border);border-radius:clamp(12px,.9vw,18px);padding:clamp(14px,1.2vw,24px);background:linear-gradient(180deg,#ffffff08,#ffffff02);display:grid;gap:6px;position:relative;overflow:hidden;transition:border-color .3s,transform .3s var(--ease)}
+.mcmd:hover{border-color:#e5394f66;transform:translateY(-3px)}
+.mcmd code{font-family:var(--mono);font-size:clamp(15px,1.25vw,24px);color:var(--brand-2);font-weight:600}
+.mcmd b{font-size:clamp(14px,1.05vw,20px)}
+.mcmd span{font-size:clamp(12.5px,.9vw,17px);color:var(--muted)}
+.mcmd::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--brand),transparent);transform:scaleY(0);transform-origin:top;transition:transform .8s var(--ease);transition-delay:calc(var(--i)*90ms + .4s)}
+.slide.on .mcmd::before{transform:scaleY(1)}
+.timeline{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(8px,.8vw,16px);margin-top:clamp(22px,3.4vh,40px);padding-top:28px}
+.tl-line{position:absolute;left:2%;right:2%;top:34px;height:3px;background:var(--border)}
+.tl-line i{position:absolute;inset:0;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--ok),var(--ok) 70%,var(--brand));transition:transform 2.6s cubic-bezier(.65,0,.35,1) .6s}
+.slide.on .tl-line i{transform:scaleX(1)}
+.hito{position:relative;display:grid;gap:4px;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s var(--ease);transition-delay:calc(var(--k)*.42s + .7s)}
+.slide.on .hito{opacity:1;transform:none}
+.hito i{position:absolute;top:-1px;left:0;width:16px;height:16px;border-radius:50%;background:#5c5557;border:3px solid var(--bg)}
+.hito.ok i{background:var(--ok);box-shadow:0 0 14px #2fbf86aa}
+.hito.stop i{background:var(--brand);box-shadow:0 0 0 0 #e5394f88}
+.slide.on .hito.stop i{animation:latido 1.6s ease-out 3.4s infinite}
+@keyframes latido{0%{box-shadow:0 0 0 0 #e5394faa}100%{box-shadow:0 0 0 16px #e5394f00}}
+.hito .hh{margin-top:24px;font-family:var(--mono);font-size:clamp(11px,.8vw,15px);color:var(--subtle)}
+.hito b{font-family:var(--mono);font-size:clamp(14px,1.1vw,21px)}
+.hito.ok b{color:#5fd6a8}.hito.stop b{color:var(--brand-2)}
+.hito .hd{font-size:clamp(12px,.88vw,17px);color:var(--muted);line-height:1.35}
+.tstats{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,.9vw,18px);margin-top:clamp(16px,2.4vh,30px)}
+.tstats .stat{padding:clamp(14px,1.2vw,24px)}.tstats .stat .v{font-size:clamp(32px,3.2vw,64px)}
+.leccion{margin-top:clamp(12px,1.8vh,22px);border:1px solid #f0b03a55;border-left:3px solid var(--amber);border-radius:14px;padding:clamp(12px,1.1vw,20px) clamp(14px,1.3vw,24px);background:#f0b03a0d}
+.leccion .k{font-family:var(--mono);font-size:clamp(11px,.75vw,14px);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.leccion p{margin-top:6px;font-size:clamp(13.5px,1vw,19px);color:var(--muted);line-height:1.55}.leccion b{color:var(--text)}
+html.calm .hito,html.calm .tl-line i{opacity:1!important;transform:none!important}
+@media (max-width:1000px){.mgrid,.timeline,.tstats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><div class="grid"></div><div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><canvas id="embers"></canvas><div class="noise"></div></div>
+
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 64 80" aria-hidden="true"><path d="M54 3 15 25C6 30 6 39 15 44l24 14 15-9-28-17 28-16V3Z" fill="#9CA3AF"/><path d="m39 43 15 9c10 6 10 17 0 22L12 79l27-15-13-8 13-13Z" fill="#EF4444"/><path d="m8 57 6-3v17l-6 3V57Zm10-6 6-3v17l-6 3V51Zm10-6 6-3v17l-6 3V45Z" fill="#EF4444"/></svg>
+    <span>spice <b>node</b></span>
+  </div>
+  <div class="who" id="who" aria-live="polite"></div>
+</header>
+
+<main class="deck" id="deck">
+
+<section data-who="al" class="slide cover" aria-label="Portada">
+  <svg class="mark r" viewBox="0 0 64 80" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="cr" x1="12" y1="40" x2="58" y2="76" gradientUnits="userSpaceOnUse"><stop stop-color="#F87171"/><stop offset="1" stop-color="#E5394F"/></linearGradient>
+      <linearGradient id="cf" x1="12" y1="8" x2="52" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#D1D5DB"/><stop offset="1" stop-color="#4B5563"/></linearGradient>
+    </defs>
+    <path d="M54 3 15 25C6 30 6 39 15 44l24 14 15-9-28-17 28-16V3Z" fill="url(#cf)" stroke="#D1D5DB" stroke-width=".8"/>
+    <path d="m39 43 15 9c10 6 10 17 0 22L12 79l27-15-13-8 13-13Z" fill="url(#cr)" stroke="#ff8391" stroke-width=".8"/>
+    <path d="m8 57 6-3v17l-6 3V57Zm10-6 6-3v17l-6 3V51Zm10-6 6-3v17l-6 3V45Z" fill="#E5394F" stroke="#ff8391" stroke-width=".8"/>
+  </svg>
+  <div class="eyebrow r" style="--i:1">Proyecto Intermodular · 2026</div>
+  <h1 class="r" style="--i:2"><span>Desarrollo</span><span class="grad">agéntico</span><span>con pocos tokens.</span></h1>
+  <p class="lead r" style="--i:3">Cómo tres personas construyeron SPICENODE en un mes con un método propio: documentación por capas, subagentes y presupuesto vigilado. Hoy lo compartimos como mod para OpenCode, Claude Code y Codex.</p>
+  <div class="row r" style="--i:4">
+    <span class="pill"><span class="d"></span>GitHub Student Developer Pack</span>
+    <span class="pill">Codex · plan gratuito</span>
+    <span class="pill">OpenCode</span>
+  </div>
+  <div class="tagline r" style="--i:5">Analyze · Optimize · Build</div>
+</section>
+
+<section data-who="al" class="slide" aria-label="Equipo">
+  <div class="eyebrow r">01 · Quién presenta</div>
+  <h2 class="r" style="--i:1">Tres personas, <span class="red">tres partes</span> de la misma historia.</h2>
+  <div class="cards c3 team">
+    <div class="card person r" style="--i:2;--pc:var(--blue)">
+      <div class="big-av">AL</div>
+      <h3>Alejandro <small>@Rotver</small></h3>
+      <span class="k">Frontend · estética</span>
+      <p>Abre y cierra: de dónde partíamos, el problema de los tokens, la idea central y los resultados.</p>
+      <div class="slots"><span>Apertura</span><span>Resultados</span><span>Cierre</span></div>
+    </div>
+    <div class="card person lead-card r" style="--i:3;--pc:var(--brand)">
+      <div class="badge">Tech Lead</div>
+      <div class="big-av">JP</div>
+      <h3>Jose <small>@Kilichi</small></h3>
+      <span class="k">Algoritmia · arquitectura</span>
+      <p>La parte técnica: arquitectura del sistema, documentación por capas, prompts, flujo, CI, presupuesto de tokens y configuración.</p>
+      <div class="slots"><span>Arquitectura</span><span>Flujo y CI</span><span>Tokens</span><span>opencode.json</span></div>
+    </div>
+    <div class="card person r" style="--i:4;--pc:var(--teal)">
+      <div class="big-av">IH</div>
+      <h3>Ibai <small>@IbaiHdez</small></h3>
+      <span class="k">Backend · administración</span>
+      <p>Las herramientas en la práctica: reparto entre OpenCode, Codex y GitHub, los subagentes con casos reales y la gobernanza.</p>
+      <div class="slots"><span>Herramientas</span><span>Subagentes</span><span>Gobernanza</span></div>
+    </div>
+  </div>
+</section>
+
+<section data-who="al" class="slide" aria-label="Punto de partida">
+  <div class="eyebrow r">02 · Punto de partida</div>
+  <h2 class="r" style="--i:1">Mucho alcance, <span class="red">poco presupuesto</span> y un calendario corto.</h2>
+  <div class="cards c3">
+    <div class="card r" style="--i:2"><span class="k">Equipo</span><h3>3 personas, roles claros</h3><p>Algoritmia y análisis, backend y administración, frontend y estética. Cada uno con su área en el tablero.</p></div>
+    <div class="card r" style="--i:3"><span class="k">Tiempo</span><h3>~1 mes, 2 sprints</h3><p>Del primer commit (26 oct) a la entrega (26 nov). Sprints semanales con revisión del profesor.</p></div>
+    <div class="card r" style="--i:4"><span class="k">Recursos</span><h3>Cero coste en licencias</h3><p>GitHub for Students, Codex en su plan gratuito y OpenCode como cliente abierto. Los tokens eran el recurso escaso.</p></div>
+  </div>
+  <div class="card r" style="--i:5;margin-top:14px">
+    <span class="k">El producto</span>
+    <p style="font-size:16px;margin:0">Una plataforma web donde subes el ZIP de un proyecto JS/JSX/TS/TSX y obtienes un <b style="color:var(--text)">análisis estático pasivo</b>: dependencias, grafo, calidad, SEO, imágenes y un informe. API NestJS + Prisma/PostgreSQL, web React y un analizador en Python.</p>
+  </div>
+</section>
+
+<section data-who="al" class="slide" aria-label="El problema">
+  <div class="split">
+    <div>
+      <div class="eyebrow r">03 · El problema</div>
+      <h2 class="r" style="--i:1">Un agente sin contexto <span class="red">quema tokens</span> redescubriendo el proyecto.</h2>
+      <p class="lead r" style="--i:2">Con planes gratuitos, cada sesión que relee el repositorio entero, rehace decisiones o alucina una convención es una sesión que no avanza el producto.</p>
+    </div>
+    <div class="cards" style="margin-top:0">
+      <div class="card r" style="--i:2"><span class="k">Relectura</span><h3>Explorar todo, cada vez</h3><div class="meter"><i style="--w:88%"></i></div></div>
+      <div class="card r" style="--i:3"><span class="k">Deriva</span><h3>Decisiones que se reabren</h3><div class="meter"><i style="--w:64%"></i></div></div>
+      <div class="card r" style="--i:4"><span class="k">Alucinación</span><h3>Convenciones inventadas → retrabajo</h3><div class="meter"><i style="--w:72%"></i></div></div>
+      <div class="card r" style="--i:5"><span class="k">Ruido</span><h3>Respuestas largas sin formato fijo</h3><div class="meter"><i style="--w:55%"></i></div></div>
+    </div>
+  </div>
+</section>
+
+<section data-who="al" class="slide" aria-label="Principio">
+  <div class="eyebrow r">04 · La idea central</div>
+  <h1 class="r" style="--i:1;font-size:clamp(44px,5.6vw,88px)">La documentación<br/><span class="grad">es el contexto.</span></h1>
+  <p class="lead r" style="--i:2">No escribimos documentación para el final del proyecto: la escribimos para que cualquier agente — o compañero — arranque una tarea leyendo poco y acertando a la primera. Cada documento responde a una pregunta concreta y se referencia, no se copia.</p>
+  <div class="cards c3">
+    <div class="card r" style="--i:3"><span class="k">Memoria externa</span><p>Lo que se decide una vez queda escrito (ADR). El agente no lo vuelve a deducir.</p></div>
+    <div class="card r" style="--i:4"><span class="k">Fuente única</span><p>Cada regla vive en un solo sitio y el resto enlaza. Cambiar una regla no deja copias desfasadas.</p></div>
+    <div class="card r" style="--i:5"><span class="k">Carga bajo demanda</span><p>El agente lee el índice siempre y el detalle solo cuando su tarea lo necesita.</p></div>
+  </div>
+</section>
+
+<section data-who="jo" class="slide" aria-label="Arquitectura del sistema">
+  <div class="eyebrow r">05 · Arquitectura del sistema</div>
+  <h2 class="r" style="--i:1">Qué construimos: <span class="red">cuatro piezas</span> y un contrato.</h2>
+  <div class="arch">
+    <div class="anode r" style="--i:2"><span class="k">Web</span><h3>React + Vite</h3>
+      <ul><li>Rutas en <code>App.tsx</code>, pantallas en <code>pages/</code></li><li>Grafo con Cytoscape (fcose / dagre)</li><li>Gráficos con Apache ECharts</li></ul></div>
+    <div class="conn r" style="--i:3"><span>HTTPS · /api/v1</span><i></i></div>
+    <div class="anode r" style="--i:4"><span class="k">API</span><h3>NestJS</h3>
+      <ul><li>Un módulo por dominio: auth, projects, uploads, analyses, admin…</li><li>Controlador → servicio → repositorio, DTO estrictos</li><li>Nunca ejecuta Python</li></ul></div>
+    <div class="conn r" style="--i:5"><span>Prisma</span><i></i></div>
+    <div class="anode r" style="--i:6"><span class="k">Datos</span><h3>PostgreSQL</h3>
+      <ul><li>Aislamiento por propietario en cada repositorio</li><li><b>Cola durable</b>: filas QUEUED (ADR-003)</li><li>1 trabajo activo por usuario, índice parcial</li></ul></div>
+    <div class="conn r" style="--i:7"><span>lease 45 s</span><i></i></div>
+    <div class="anode hot r" style="--i:8"><span class="k">Motor</span><h3>Worker + Python</h3>
+      <ul><li>ZIP: 250 MiB · 10 000 entradas · ratio 100:1</li><li>Tree-sitter JS/JSX/TS/TSX, SEO, calidad</li><li>Timeout 120 s · 1 GiB · 3 intentos</li></ul></div>
+  </div>
+  <div class="cards c4" style="margin-top:clamp(18px,2.6vh,30px)">
+    <div class="card r" style="--i:9"><span class="k">Contrato</span><p><b>result-v1</b> validado en Python y en la API: un resultado alterado no se guarda.</p></div>
+    <div class="card r" style="--i:10"><span class="k">Análisis pasivo</span><p>Nunca se instala ni ejecuta el contenido del ZIP subido.</p></div>
+    <div class="card r" style="--i:11"><span class="k">Sesiones · ADR-001</span><p>JWT corto, refresh rotatorio hasheado y revocación persistente.</p></div>
+    <div class="card r" style="--i:12"><span class="k">Despliegue</span><p>Imágenes ARM64 en Oracle desde <code>develop</code>, reutilizando la evidencia de la PR.</p></div>
+  </div>
+</section>
+
+<section data-who="jo" class="slide" aria-label="Capas de documentación">
+  <div class="split">
+    <div>
+      <div class="eyebrow r">06 · Arquitectura documental</div>
+      <h2 class="r" style="--i:1">Contexto por capas: de lo que <span class="red">siempre</span> se carga a lo que se pide.</h2>
+      <p class="lead r" style="--i:2">La capa superior es pequeña y se inyecta en cada sesión. Las inferiores son más grandes, pero solo entran cuando la tarea las referencia. Así el coste fijo por sesión es mínimo.</p>
+    </div>
+    <div class="layers">
+      <div class="layer hot r" style="--i:2;width:46%"><b>AGENTS.md</b><span>siempre</span></div>
+      <div class="layer r" style="--i:3;width:60%"><b>ARCHITECTURE · GIT_WORKFLOW</b><span>opencode.json</span></div>
+      <div class="layer r" style="--i:4;width:72%"><b>todo/ · BACKLOG (SP-xx) · PLAN_MAPPING</b><span>por tarea</span></div>
+      <div class="layer r" style="--i:5;width:84%"><b>prompts/00 + prompt del módulo</b><span>por sesión</span></div>
+      <div class="layer r" style="--i:6;width:94%"><b>ADR-001…007 · DATABASE · API</b><span>si lo toca</span></div>
+      <div class="layer r" style="--i:7;width:100%"><b>AI_LOG · SPRINT · WORKLOG</b><span>trazabilidad</span></div>
+    </div>
+  </div>
+</section>
+
+<section data-who="jo" class="slide" aria-label="Por qué es correcta">
+  <div class="eyebrow r">07 · Por qué funciona</div>
+  <h2 class="r" style="--i:1">Una documentación pensada para ser <span class="red">ejecutada</span>, no solo leída.</h2>
+  <div class="cards c3">
+    <div class="card r" style="--i:2"><span class="k">Trazabilidad</span><h3>SP-xx → issue → rama → PR</h3><p>Cada historia del backlog tiene su tarea en <span class="mono">todo/</span>, su issue y su rama <span class="mono">feature/&lt;issue&gt;-…</span>. Nada se trabaja sin ID.</p></div>
+    <div class="card r" style="--i:3"><span class="k">Límites cuantificados</span><h3>Números, no adjetivos</h3><p>Extracción 250 MiB, 10 000 entradas, profundidad 20, ratio 100:1, timeout 120 s, 1 GiB por worker. Un agente no puede “interpretarlos”.</p></div>
+    <div class="card r" style="--i:4"><span class="k">Decisiones cerradas</span><h3>7 ADR</h3><p>Sesiones con JWT corto y refresh rotatorio, colas, SEO estático, Google Auth… Se citan, no se debaten de nuevo.</p></div>
+    <div class="card r" style="--i:5"><span class="k">Prompts como contrato</span><h3>17 prompts de módulo</h3><p>No generan código: acotan alcance, obligan a leer el código existente, exigen tests y dicen cuándo parar.</p></div>
+    <div class="card r" style="--i:6"><span class="k">Definition of Done</span><h3>Comandos verificables</h3><p><span class="mono">format:check · check · test · build</span>. El agente informa qué ejecutó y con qué resultado.</p></div>
+    <div class="card r" style="--i:7"><span class="k">Honestidad</span><h3>No inventar trabajo</h3><p>Prohibido presentar lo pendiente como hecho, inventar tiempos o números de issue. El tablero refleja la realidad.</p></div>
+  </div>
+</section>
+
+<section data-who="jo" class="slide" aria-label="Prompt engineering">
+  <div class="split" style="grid-template-columns:.9fr 1.1fr">
+    <div>
+      <div class="eyebrow r">08 · Prompt engineering</div>
+      <h2 class="r" style="--i:1">Un prompt es un <span class="red">contrato de trabajo</span>, no una petición.</h2>
+      <p class="lead r" style="--i:2">Ejemplo real: <span class="mono">prompts/02-zip-seguro.md</span>, que guio la subida y extracción de ZIP. Cada sección elimina una pregunta que el agente, si no, resolvería explorando o inventando.</p>
+      <ul class="checks" style="margin-top:20px">
+        <li class="r" style="--i:3"><span><b>Historias y dependencias</b>: SP-10…13, depende de SP-02.</span></li>
+        <li class="r" style="--i:4"><span><b>Qué leer</b>: cinco rutas concretas, no “el proyecto”.</span></li>
+        <li class="r" style="--i:5"><span><b>Contrato</b>: endpoint, respuesta y códigos de error cerrados.</span></li>
+        <li class="r" style="--i:6"><span><b>Criterios de parada</b>: cuándo detenerse y preguntar.</span></li>
+        <li class="r" style="--i:7"><span><b>Entregable</b>: incluso el mensaje de commit.</span></li>
+      </ul>
+    </div>
+    <div class="term r" style="--i:3"><pre><span class="c"># 02 — Subida y extracción segura de ZIP</span>
+<span class="k">Historias:</span> SP-10, SP-11, SP-12, SP-13
+<span class="k">Depende de:</span> SP-02
+<span class="k">Prompt base:</span> prompts/00-contexto.md <span class="c">(obligatorio)</span>
+
+<span class="c">## Contexto específico · Lee:</span>
+- apps/api/src/modules/projects/
+- docs/ANALYSIS_ENGINE.md <span class="c">(límites y pipeline)</span>
+
+<span class="c">## Contrato</span>
+<span class="g">POST</span> /api/v1/projects/:projectId/uploads
+<span class="k">201</span> { id, projectId, status: <span class="s">"RECEIVED"</span>, bytes, sha256 }
+<span class="k">400 401 404 413 415</span>
+
+<span class="c">## Criterios de parada · Detente y pregunta si:</span>
+- Necesitas una dependencia nativa para descomprimir.
+- Una prueba de seguridad exige cambiar el contrato.
+
+<span class="c">## Entregable</span>
+<span class="s">feat(api): subida y extracción segura de ZIP</span></pre></div>
+  </div>
+</section>
+
+<section data-who="jo" class="slide" aria-label="Flujo de trabajo">
+  <div class="eyebrow r">09 · Flujo de trabajo completo</div>
+  <h2 class="r" style="--i:1" >De la issue a <span class="red">main</span>, sin atajos.</h2>
+  <div class="pipe">
+    <div class="line"><i></i></div>
+    <div class="step r" style="--i:1"><div class="n">01</div><h3>Planificar</h3><span class="cmd">/sp-inicio</span><p>Issue en Project 2 con área, horas, revisor y SP-xx.</p></div>
+    <div class="step r" style="--i:2"><div class="n">02</div><h3>Contextualizar</h3><span class="cmd">/sp-tarea</span><p><code>prompts/00</code> + prompt del módulo. El agente repite criterios antes de tocar código.</p></div>
+    <div class="step r" style="--i:3"><div class="n">03</div><h3>Implementar</h3><span class="cmd">spice-implementador</span><p>Rama <code>feature/&lt;issue&gt;</code>. Ciclo test → mínimo → test.</p></div>
+    <div class="step r" style="--i:4"><div class="n">04</div><h3>Verificar</h3><span class="cmd">CI · /sp-revisar</span><p><code>format:check</code> · <code>check</code> · <code>test</code> · <code>build</code> con PostgreSQL temporal.</p></div>
+    <div class="step r" style="--i:5"><div class="n">05</div><h3>Publicar</h3><span class="cmd">/sp-pr</span><p>Subagente <code>spice-git</code>: commits convencionales, PR a develop con plantilla fija.</p></div>
+    <div class="step r" style="--i:6"><div class="n">06</div><h3>Integrar</h3><span class="cmd">/sp-registro</span><p>CI Quality + Branch policy, revisor humano distinto → premain → main.</p></div>
+  </div>
+  <div class="loop">
+    <div class="chip r" style="--i:7">/sp-registro → AI_LOG.md</div>
+    <div class="chip r" style="--i:8">Tablero actualizado al cambiar de estado</div>
+    <div class="chip r" style="--i:9">PR etiquetada ai-assisted</div>
+    <div class="chip r" style="--i:10">Sin push directo a ramas protegidas</div>
+  </div>
+</section>
+
+<section data-who="jo" class="slide" aria-label="Método en comandos">
+  <div class="eyebrow r">10 · El método SPICENODE</div>
+  <h2 class="r" style="--i:1">Lo que hicimos a mano, <span class="red">en nueve comandos</span>.</h2>
+  <p class="lead r" style="--i:2">Cada práctica del proyecto tiene hoy su comando en el mod. A la derecha, la evidencia real de que la usamos.</p>
+  <div class="mgrid"><div class="mcmd r" style="--i:2"><code>/sp-inicio</code><b>Examen y documentación por capas</b><span>26/10: docs, backlog y prompts antes de programar · 28 commits</span></div><div class="mcmd r" style="--i:3"><code>/sp-tarea</code><b>Una historia, su contexto justo</b><span>#164 con 10,8 k tokens de contexto inicial</span></div><div class="mcmd r" style="--i:4"><code>/sp-buscar</code><b>spice-explorador: ruta:línea</b><span>Límites del ZIP en 3 rutas, 0 archivos volcados</span></div><div class="mcmd r" style="--i:5"><code>/sp-revisar</code><b>Severidades y veredicto</b><span>#119: 3 defectos reales encontrados y corregidos</span></div><div class="mcmd r" style="--i:6"><code>/sp-pr</code><b>spice-git con plantilla fija</b><span>PR #207 · nunca push directo a main</span></div><div class="mcmd r" style="--i:7"><code>/sp-registro</code><b>Constancia verificada</b><span>93 sesiones registradas en AI_LOG</span></div><div class="mcmd r" style="--i:8"><code>/sp-relevo</code><b>Cerrar antes del límite</b><span>SP-75 en dos entregas</span></div><div class="mcmd r" style="--i:9"><code>/sp-retomar</code><b>Continuar sin redescubrir</b><span>#66 retomado tras un cierre accidental</span></div><div class="mcmd r" style="--i:10"><code>/sp-breve</code><b>Respuestas cavernícola</b><span>Informes cortos y con plantilla</span></div></div>
+</section>
+
+<section data-who="jo" class="slide" aria-label="Verificación automática">
+  <div class="eyebrow r">11 · Verificación automática</div>
+  <h2 class="r" style="--i:1">El agente propone. <span class="red">La CI decide.</span></h2>
+  <div class="lanes">
+    <div class="lane r" style="--i:2"><span class="k">Job 1 · estático</span><h3>Quality</h3>
+      <ul class="jobs"><li style="--j:1"><code>npm run format:check</code></li><li style="--j:2"><code>npm run check</code> · tipos y lint</li><li style="--j:3"><code>test:regression:check</code></li><li style="--j:4"><code>npm run build</code></li><li style="--j:5">Comprobación de documentación</li></ul></div>
+    <div class="lane r" style="--i:3"><span class="k">Job 2 · integración</span><h3>API + motor</h3>
+      <ul class="jobs"><li style="--j:3"><code>npm test</code> con PostgreSQL temporal y migraciones</li><li style="--j:4"><code>npm run test:deploy</code></li><li style="--j:5"><code>npm run test:python</code> · pytest del analizador</li></ul></div>
+    <div class="lane r" style="--i:4"><span class="k">Job 3 · navegador</span><h3>Playwright</h3>
+      <ul class="jobs"><li style="--j:5">Escritorio y móvil</li><li style="--j:6">2 shards por proyecto en paralelo</li><li style="--j:7">Evidencia de fallo subida como artefacto</li></ul></div>
+  </div>
+  <div class="gate r" style="--i:6">
+    <div class="g-step"><b>Gate</b><span>todos los jobs en verde</span></div><i></i>
+    <div class="g-step"><b>Branch policy</b><span>feature → develop → premain → main</span></div><i></i>
+    <div class="g-step"><b>Deploy develop</b><span>Oracle ARM64 · caché de imágenes</span></div><i></i>
+    <div class="g-step hot"><b>Revisión humana</b><span>revisor ≠ autor</span></div>
+  </div>
+  <p class="caption r" style="--i:7">.github/workflows/quality.yml · branch-policy.yml · deploy-develop.yml — lo determinista no gasta ni un token del modelo.</p>
+</section>
+
+<section data-who="jo" class="slide" aria-label="Ahorro de tokens">
+  <div class="eyebrow r">12 · Estrategia de tokens</div>
+  <h2 class="r" style="--i:1">Ocho reglas para gastar tokens <span class="red">solo donde aportan</span>.</h2>
+  <div class="cards c4">
+    <div class="card r" style="--i:2"><span class="k">01 · contexto-por-capas</span><h3>Contexto por capas</h3><p>Índice corto siempre; detalle bajo demanda.</p></div>
+    <div class="card r" style="--i:3"><span class="k">02 · /sp-tarea</span><h3>Una issue, una sesión</h3><p>Sesiones cortas que no arrastran historial ajeno.</p></div>
+    <div class="card r" style="--i:4"><span class="k">03 · spice-*</span><h3>Subagentes especializados</h3><p>Cada uno carga solo su prompt y sus permisos.</p></div>
+    <div class="card r" style="--i:5"><span class="k">04 · model: por agente</span><h3>Modelo según tarea</h3><p>Barato para explorar y Git; potente solo para diseñar.</p></div>
+    <div class="card r" style="--i:6"><span class="k">05 · /sp-buscar</span><h3>Referenciar, no pegar</h3><p>Rutas y líneas en lugar de volcar archivos enteros.</p></div>
+    <div class="card r" style="--i:7"><span class="k">06 · cavernicola</span><h3>Salidas con plantilla</h3><p>Informes fijos y breves: nada de prosa libre.</p></div>
+    <div class="card r" style="--i:8"><span class="k">07 · CI</span><h3>CI como juez</h3><p>Lint, tipos y tests los decide una máquina, no el LLM.</p></div>
+    <div class="card r" style="--i:9"><span class="k">08 · /sp-registro</span><h3>Memoria en el repo</h3><p>AI_LOG y ADR evitan re-explicar lo ya resuelto.</p></div>
+  </div>
+</section>
+
+<section data-who="jo" class="slide" aria-label="Presupuesto de una sesión real">
+  <div class="split" style="grid-template-columns:.95fr 1.05fr">
+    <div>
+      <div class="eyebrow r">13 · Dónde se va el presupuesto</div>
+      <h2 class="r" style="--i:1">Sesión real <span class="red">#164</span>: roles y arrastre de ZIP.</h2>
+      <p class="lead r" style="--i:2">Este fue el prompt de arranque. El agente no exploró el repositorio: leyó solo las capas que la tarea necesitaba.</p>
+      <div class="term r" style="--i:3;margin-top:22px"><pre><span class="c"># contexto fijo (siempre)</span>
+AGENTS.md · ARCHITECTURE.md · GIT_WORKFLOW.md
+<span class="c"># prompt establecido para #164</span>
+[prompts/00-contexto.md]
+[prompts/13-auth-cuentas.md]
+[prompts/14-api-proyectos.md]
+[prompts/02-zip-seguro.md]
+<span class="k">Issue</span> #164 · rama <span class="s">feature/roles-y-zip-arrastrable</span>
+<span class="k">Primero</span> repite historia y criterios de aceptación.</pre></div>
+    </div>
+    <div>
+      <div class="bars">
+        <div class="bar a r" style="--i:2"><div class="t"><span>Repositorio completo (código + docs)</span><b>≈ 680 k</b></div><div class="track"><i style="--w:100%;--i:1"></i></div></div>
+        <div class="bar a r" style="--i:3"><div class="t"><span>Solo la documentación (docs, todo, prompts)</span><b>≈ 252 k</b></div><div class="track"><i style="--w:37%;--i:2"></i></div></div>
+        <div class="bar b r" style="--i:4"><div class="t"><span>Contexto por capas de la sesión #164</span><b>≈ 10,8 k</b></div><div class="track"><i style="--w:2.2%;--i:3"></i></div></div>
+      </div>
+      <div class="row r" style="--i:5;margin-top:22px;gap:8px">
+        <span class="pill">AGENTS.md 0,9 k</span><span class="pill">ARCHITECTURE + GIT_WORKFLOW 4,6 k</span>
+        <span class="pill">00 · 1,5 k</span><span class="pill">13 · 1,4 k</span><span class="pill">14 · 1,1 k</span><span class="pill">02 · 1,3 k</span>
+      </div>
+      <div class="usage r" style="--i:6">
+        <div class="uh"><span class="k">Consumo real · Codex · 05/11 · 95 min</span></div>
+        <div class="ug">
+          <div><b><span data-n="23">0</span>×</b><span>menos contexto inicial que toda la documentación</span></div>
+          <div><b><span data-n="29">0</span>,5 M</b><span>tokens procesados en 173 peticiones</span></div>
+          <div class="hot"><b><span data-n="97">0</span> %</b><span>servido desde caché: el contexto por capas no cambia entre turnos</span></div>
+          <div><b><span data-n="149">0</span> k</b><span>tokens de salida (42 k de razonamiento)</span></div>
+          <div><b>+<span data-n="70">0</span> pts</b><span>del límite de 5 h (22 + 48 en dos ventanas)</span></div>
+          <div><b><span data-n="12">0</span> %</b><span>del límite semanal del plan (16 → 28 %) · <em>153 tests ✓</em></span></div>
+        </div>
+        <div class="ubar"><i style="--w:97%"></i><span>caché 28,7 M</span><em>nuevo 0,66 M · salida 0,15 M</em></div>
+      </div>
+      <p class="caption r" style="--i:7">Contexto: caracteres ÷ 4 sobre los archivos del repo. Consumo: registro local de la sesión de Codex que preparó la PR #165 (límites de 5 h y semanal informados por Codex).</p>
+    </div>
+  </div>
+</section>
+
+<section data-who="jo" class="slide" aria-label="Fragmentación del trabajo">
+  <div class="eyebrow r">14 · Fragmentación del trabajo</div>
+  <h2 class="r" style="--i:1">Nunca quedarse <span class="red">tirados</span> a mitad de tarea.</h2>
+  <p class="lead r" style="--i:2">Con planes gratuitos el límite llega siempre. Por eso el trabajo se parte en fragmentos que caben en lo que queda, y el agente vigila su presupuesto: antes de agotarse, cierra y deja el relevo escrito.</p>
+  <div class="fuel r" style="--i:3">
+    <div class="zones"><span class="z1">Construir</span><span class="z2">Cerrar</span><span class="z3">Relevo</span></div>
+    <div class="tank"><i class="lvl"></i><b class="mk"></b></div>
+    <div class="ticks"><span>100 %</span><span>50 %</span><span>25 %</span><span>0 %</span></div>
+  </div>
+  <div class="cards c3" style="margin-top:clamp(16px,2.4vh,28px)">
+    <div class="card r" style="--i:4"><span class="k" style="color:var(--ok)">Más del 50 % · construir</span><h3>Un fragmento que quepa</h3><p>Antes de empezar estima el coste. Si no cabe en lo que queda, propone una entrega más pequeña: primera y segunda entrega de la misma historia.</p></div>
+    <div class="card r" style="--i:5"><span class="k" style="color:var(--amber)">25–50 % · cerrar</span><h3>No abrir nada nuevo</h3><p>Termina lo empezado, ejecuta las pruebas y deja un commit coherente. Un fragmento a medias vale menos que uno pequeño terminado.</p></div>
+    <div class="card r" style="--i:6"><span class="k">Menos del 25 % · relevo</span><h3>Dejar el testigo escrito</h3><p>Rama de respaldo, nada roto en develop y entrada en AI_LOG con qué está hecho, qué falta y el <b>siguiente paso</b>. Otra herramienta o compañero continúa. Hoy: <code>/sp-relevo</code> y <code>/sp-retomar</code>.</p></div>
+  </div>
+  <div class="relay r" style="--i:7">
+    <div><span class="k">SP-75 · #46</span><p>Primera entrega → segunda entrega (OpenAPI, logs y configuración) → PR #48.</p></div>
+    <div><span class="k">S1-07 · #66</span><p>Cierre accidental de la sesión: se retoma desde la rama y el registro → PR #72.</p></div>
+    <div><span class="k">Respaldo #66</span><p>Estado preservado en <code>feature/respaldo-local-analizador-66</code> con el siguiente paso anotado.</p></div>
+  </div>
+</section>
+
+<section data-who="jo" class="slide" aria-label="Configuración">
+  <div class="split" style="grid-template-columns:.85fr 1.15fr">
+    <div>
+      <div class="eyebrow r">15 · Configuración</div>
+      <h2 class="r" style="--i:1">Permisos y modelo <span class="red">por agente</span>, en un solo archivo.</h2>
+      <p class="lead r" style="--i:2">Cada agente es un Markdown con su modelo, pasos y permisos; cada comando, una plantilla que inyecta solo el resumen que necesita. Menos contexto y menos riesgo.</p>
+    </div>
+    <div class="term r" style="--i:3"><pre><span class="c"># .opencode/agents/spice-git.md (extracto)</span>
+---
+<span class="k">description:</span> Gestiona ramas, commits y pull requests…
+<span class="k">mode:</span> <span class="s">subagent</span>
+<span class="k">steps:</span> 30
+<span class="k">permissions:</span>
+  - <span class="k">action:</span> edit    <span class="k">resource:</span> <span class="s">"*"</span>                 <span class="k">effect:</span> <span class="s">deny</span>
+  - <span class="k">action:</span> bash    <span class="k">resource:</span> <span class="s">"*"</span>                 <span class="k">effect:</span> ask
+  - <span class="k">action:</span> bash    <span class="k">resource:</span> <span class="s">"git status*"</span>       <span class="k">effect:</span> <span class="g">allow</span>
+  - <span class="k">action:</span> bash    <span class="k">resource:</span> <span class="s">"git push*--force*"</span> <span class="k">effect:</span> <span class="s">deny</span>
+  - <span class="k">action:</span> bash    <span class="k">resource:</span> <span class="s">"git reset --hard*"</span> <span class="k">effect:</span> <span class="s">deny</span>
+---
+Eres el gestor de Git del método SPICENODE…
+
+<span class="c"># .opencode/commands/sp-revisar.md</span>
+<span class="k">agent:</span> spice-revisor
+Resumen del diff:
+!`git diff --stat HEAD`   <span class="c"># solo el resumen, no el diff entero</span></pre></div>
+  </div>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Herramientas">
+  <div class="split">
+    <div>
+      <div class="eyebrow r">16 · Reparto de herramientas</div>
+      <h2 class="r" style="--i:1">Cada herramienta hace <span class="red">lo que mejor</span> se le da.</h2>
+      <ul class="checks">
+        <li class="r" style="--i:2"><span><b>OpenCode</b> — orquestación local: instrucciones del repo, subagentes con permisos, modelos intercambiables.</span></li>
+        <li class="r" style="--i:3"><span><b>Codex (gratuito)</b> — tareas acotadas y autocontenidas: implementar una historia, revisar un diff, escribir tests.</span></li>
+        <li class="r" style="--i:4"><span><b>GitHub</b> — Projects como tablero, Issues con plantillas, Actions como juez determinista, CODEOWNERS y agentes en <span class="mono">.github/agents</span>.</span></li>
+        <li class="r" style="--i:5"><span><b>Personas</b> — deciden alcance, revisan y autorizan publicar. El agente nunca aprueba su propio trabajo.</span></li>
+      </ul>
+    </div>
+    <div class="orbit r" style="--i:3" aria-hidden="true">
+      <div class="ring"></div><div class="ring r2"></div>
+      <div class="core">Documentación<br/>común</div>
+      <div class="spin">
+        <div class="node" style="left:50%;top:0">OpenCode<small>orquesta</small></div>
+        <div class="node" style="left:100%;top:50%">Codex<small>implementa</small></div>
+        <div class="node" style="left:50%;top:100%">GitHub<small>verifica</small></div>
+        <div class="node" style="left:0;top:50%">Equipo<small>decide</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Agentes de ejemplo I">
+  <div class="eyebrow r">17 · agentes-spicenode · planificar y construir</div>
+  <h2 class="r" style="--i:1">Un equipo de <span class="red">subagentes</span>, cada uno con un caso real.</h2>
+  <div class="cards c3" style="margin-top:28px">
+    <div class="card agent r" style="--i:2"><div class="hd"><div class="av" style="background:var(--brand)">SP</div><h3>spice</h3></div>
+      <p>Lee la issue y su SP-xx, decide qué capas cargar y reparte. No edita código.</p>
+      <div class="ex"><span class="q">&gt; /sp-tarea #83 · SEO estático</span>
+        <div class="a">Carga los prompts 00, 04, 05, 08 y 10. Registra la ampliación en PLAN_MAPPING y ADR-004 <b>antes</b> de implementar. Reparte: motor Python 0.4.0 → contrato TS/API → vista de resultados.</div></div>
+      <div class="tags"><span>primary</span><span class="n">edit: deny</span><span>AI_LOG · 28/10 · #83</span></div></div>
+    <div class="card agent r" style="--i:3"><div class="hd"><div class="av" style="background:var(--blue)">EX</div><h3>spice-explorador</h3></div>
+      <p>Localiza código y devuelve rutas con línea, nunca archivos completos.</p>
+      <div class="ex"><span class="q">&gt; /sp-buscar límites del ZIP</span>
+        <div class="a"><code>zip_worker.py:22-26</code> MAX_BYTES · MAX_ENTRIES · MAX_DEPTH · MAX_RATIO<br/><code>zip_worker.py:84</code> extract()<br/><code>uploads.service.ts:17-44</code> límite multipart<br/><b>3 rutas · 0 archivos volcados</b></div></div>
+      <div class="tags"><span>subagent</span><span class="y">read</span><span>modelo pequeño</span></div></div>
+    <div class="card agent r" style="--i:4"><div class="hd"><div class="av" style="background:var(--teal)">IM</div><h3>spice-implementador</h3></div>
+      <p>Aplica el prompt del módulo con ciclo test → código → test dentro del alcance.</p>
+      <div class="ex"><span class="q">&gt; /sp-tarea #164 · prompts 13, 14 y 02</span>
+        <div class="a">Cambio de rol con transacción, revocación de sesiones y auditoría; el arrastre reutiliza el flujo ZIP existente. Sin migraciones. <b>npm test 153 ✓ · Playwright 44/44</b></div></div>
+      <div class="tags"><span>subagent</span><span class="y">edit</span><span>AI_LOG · 05/11 · #164</span></div></div>
+  </div>
+  <p class="caption r" style="--i:5">Casos reales de docs/AI_LOG.md. Junto a cada uno, el comando del método que hoy lo hace en un paso.</p>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Agentes de ejemplo II">
+  <div class="eyebrow r">18 · agentes-spicenode · revisar y cerrar</div>
+  <h2 class="r" style="--i:1">Revisar, publicar y <span class="red">dejar constancia</span>.</h2>
+  <div class="cards c3" style="margin-top:28px">
+    <div class="card agent r" style="--i:2"><div class="hd"><div class="av" style="background:var(--amber);color:#1b1819">RV</div><h3>spice-revisor</h3></div>
+      <p>Revisa con BLOCKER/MAJOR/MINOR/NIT y concluye READY o CHANGES_REQUESTED.</p>
+      <div class="ex"><span class="q">&gt; /sp-revisar login y admin, 320–1440 px</span>
+        <div class="a"><b>MAJOR</b> tablas de métricas con 24 px de scroll horizontal a 320 px<br/><b>MAJOR</b> <code>:focus-visible</code> anulado por especificidad<br/><b>MINOR</b> enlaces de 16 px de alto (mín. 24 px)<br/>→ 3 regresiones añadidas · 94/94 ✓</div></div>
+      <div class="tags"><span>subagent</span><span class="n">edit: deny</span><span>AI_LOG · 13/11 · #119</span></div></div>
+    <div class="card agent r" style="--i:3"><div class="hd"><div class="av" style="background:var(--violet)">GM</div><h3>spice-git</h3></div>
+      <p>Ramas, commits y PR según GIT_WORKFLOW. Sin force push ni reset --hard.</p>
+      <div class="ex"><span class="q">&gt; /sp-pr #205</span>
+        <div class="a">Commit <code>docs(repo): añadir cuenta de prueba al acceso de evaluación</code><br/>PR <b>#207</b> → develop con plantilla fija: Change · Validation · Risks or pending<br/>format:check ✓</div></div>
+      <div class="tags"><span>subagent</span><span class="n">push -f: deny</span><span>PR #207</span></div></div>
+    <div class="card agent r" style="--i:4"><div class="hd"><div class="av" style="background:#78716c">CR</div><h3>spice-cronista</h3></div>
+      <p>Escribe la entrada de AI_LOG y el resumen del tablero solo con datos verificados.</p>
+      <div class="ex"><span class="q">&gt; /sp-registro #81</span>
+        <div class="a">Prompts 00 y 10 · format:check, check, build ✓<br/>npm test 73/73 · test:python 110/110 · e2e 98/98<br/><b>Revisión de Rotver pendiente</b> — no se da por aceptado.</div></div>
+      <div class="tags"><span>subagent</span><span class="y">edit docs/</span><span>AI_LOG · 28/10 · #81</span></div></div>
+  </div>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Instalación">
+  <div class="split">
+    <div>
+      <div class="eyebrow r">19 · Para el equipo</div>
+      <h2 class="r" style="--i:1">Clonar, instalar y <span class="red">trabajar</span>.</h2>
+      <ul class="checks">
+        <li class="r" style="--i:2"><span><b>Tres herramientas, un instalador</b>: detecta OpenCode, Claude Code y Codex e instala el método en cada una.</span></li>
+        <li class="r" style="--i:3"><span><b>Ahorro de salida</b>: skill <span class="mono">cavernicola</span> y <span class="mono">/sp-breve</span> para respuestas mínimas.</span></li>
+        <li class="r" style="--i:4"><span><b>Sin quedarse tirados</b>: <span class="mono">/sp-relevo</span> y <span class="mono">/sp-retomar</span> entre sesiones o herramientas.</span></li>
+      </ul>
+    </div>
+    <div class="term r" style="--i:3"><pre><span class="c"># 1 · descargar</span>
+<span class="g">$</span> git clone https://github.com/SPICENODE/agentes-spicenode.git
+<span class="g">$</span> cd agentes-spicenode
+
+<span class="c"># 2 · un instalador para todo lo que tengas</span>
+<span class="g">PS&gt;</span> .\instalar.ps1 -Global -Tema -Ajustes
+    [x] OpenCode     detectado
+    [x] Claude Code  detectado
+    [x] Codex        detectado
+
+<span class="c"># 3 · en tu proyecto</span>
+<span class="k">&gt;</span> /sp-inicio      <span class="c"># Codex: $sp-inicio</span>
+<span class="k">&gt;</span> /sp-tarea SP-01
+
+<span class="c"># docs: spicenode.github.io/agentes-spicenode</span></pre></div>
+  </div>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Caso real TaskFlow">
+  <div class="eyebrow r">20 · Caso real con el mod</div>
+  <h2 class="r" style="--i:1;font-size:clamp(32px,3.6vw,72px)">TaskFlow: de cero a <span class="red">3 historias en 53 minutos</span>.</h2>
+  <p class="lead r" style="--i:2">Un Kanban local con FastAPI, SQLite y React, empezado con <span class="mono">/sp-inicio</span> el 1/12 con un modelo gratuito de OpenCode. Cada historia pasó por implementación, revisión READY, commit y registro.</p>
+  <div class="timeline r" style="--i:3"><div class="tl-line"><i></i></div><div class="hito " style="--k:0"><i></i><span class="hh">22:25</span><b>/sp-inicio</b><span class="hd">Examen del proyecto</span></div><div class="hito " style="--k:1"><i></i><span class="hh">22:38</span><b>docs</b><span class="hd">14 archivos · ~10,8 k tokens</span></div><div class="hito ok" style="--k:2"><i></i><span class="hh">22:47</span><b>SP-01</b><span class="hd">Base ejecutable · 4 correcciones</span></div><div class="hito ok" style="--k:3"><i></i><span class="hh">23:00</span><b>SP-02</b><span class="hd">Auth backend · 3 correcciones</span></div><div class="hito ok" style="--k:4"><i></i><span class="hh">23:15</span><b>SP-03</b><span class="hd">Login y sesión · 5 correcciones</span></div><div class="hito stop" style="--k:5"><i></i><span class="hh">23:18</span><b>límite</b><span class="hd">SP-04 a medias</span></div></div>
+  <div class="tstats">
+    <div class="stat r" style="--i:4"><div class="v"><span data-n="3">0</span><small>/8</small></div><div class="l">historias cerradas (3 de 7 imprescindibles)</div></div>
+    <div class="stat r" style="--i:5"><div class="v"><span data-n="1053">0</span></div><div class="l">líneas de código en 45 archivos · 10 commits</div></div>
+    <div class="stat r" style="--i:6"><div class="v"><span data-n="96">0</span><small>%</small></div><div class="l">de la entrada servida desde caché · 18,3 M tokens procesados · 1 sesión + 10 subagentes</div></div>
+    <div class="stat r" style="--i:7"><div class="v"><span data-n="0">0</span><small>€</small></div><div class="l">modelo gratuito de OpenCode</div></div>
+  </div>
+  <div class="leccion r" style="--i:8"><span class="k">Lo que nos enseñó el límite</span>
+    <p>Saltó a mitad de SP-04 y quedaron 7 archivos (281 líneas) sin commit, sin relevo escrito: la estimación no avisó a tiempo. La mejora es directa: escribir el relevo al <b>empezar</b> cada historia y actualizarlo en cada hito, para que un corte brusco nunca pille desprevenido.</p></div>
+  <p class="caption r" style="--i:9">Datos: git log de Proyecto-Scrum, docs/AI_LOG.md del proyecto y registro local de sesiones de OpenCode (1/12/2026).</p>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Gobernanza">
+  <div class="eyebrow r">21 · Gobernanza</div>
+  <h2 class="r" style="--i:1">La IA acelera. <span class="red">Las personas deciden.</span></h2>
+  <div class="cards c4">
+    <div class="card r" style="--i:2"><span class="k">Ramas</span><h3>feature → develop → premain → main</h3><p>Nada se publica directamente en ramas protegidas.</p></div>
+    <div class="card r" style="--i:3"><span class="k">Revisión</span><h3>Revisor ≠ autor</h3><p>CI verde y merge no sustituyen una aceptación humana.</p></div>
+    <div class="card r" style="--i:4"><span class="k">Seguridad</span><h3>Análisis pasivo</h3><p>Nunca se ejecuta el contenido del ZIP. Sesiones según ADR-001.</p></div>
+    <div class="card r" style="--i:5"><span class="k">Transparencia</span><h3>Todo queda registrado</h3><p>AI_LOG, tablero con horas reales y PR etiquetadas.</p></div>
+  </div>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Trazabilidad acumulada">
+  <div class="split" style="grid-template-columns:.62fr 1.38fr;align-items:center">
+    <div>
+      <div class="eyebrow r">22 · Trazabilidad en datos</div>
+      <h2 class="r" style="--i:1">Cada sesión deja <span class="red">una huella</span>.</h2>
+      <p class="lead r" style="--i:2">Las sesiones con IA registradas y las PR integradas crecen juntas: el trabajo agéntico no se queda en el chat, acaba revisado en el repositorio.</p>
+      <div class="legend r" style="--i:3">
+        <div><i style="background:var(--ib)"></i><b><span data-n="97">0</span></b> PR integradas</div>
+        <div><i style="background:var(--brand)"></i><b><span data-n="93">0</span></b> sesiones en AI_LOG</div>
+      </div>
+      <p class="caption r" style="--i:4">Acumulado por día, 26/10–26/11/2026. PR fusionadas según GitHub; sesiones con fecha en docs/AI_LOG.md.</p>
+    </div>
+    <div class="lwrap r" style="--i:2"><svg class="lchart" viewBox="0 0 1000 360" role="img" aria-label="PR integradas y sesiones de AI_LOG acumuladas">
+  <defs>
+    <linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2bc0aa" stop-opacity=".35"/><stop offset="1" stop-color="#2bc0aa" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5394f" stop-opacity=".3"/><stop offset="1" stop-color="#e5394f" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g class="grid"><line x1="40" x2="990" y1="330.0" y2="330.0"/><text x="32" y="334.0" text-anchor="end">0</text><line x1="40" x2="990" y1="251.5" y2="251.5"/><text x="32" y="255.5" text-anchor="end">25</text><line x1="40" x2="990" y1="173.0" y2="173.0"/><text x="32" y="177.0" text-anchor="end">50</text><line x1="40" x2="990" y1="94.5" y2="94.5"/><text x="32" y="98.5" text-anchor="end">75</text><line x1="40" x2="990" y1="16.0" y2="16.0"/><text x="32" y="20.0" text-anchor="end">100</text><text x="40.0" y="352" text-anchor="middle">26/10</text><text x="193.2" y="352" text-anchor="middle">31/10</text><text x="346.5" y="352" text-anchor="middle">05/11</text><text x="499.7" y="352" text-anchor="middle">10/11</text><text x="652.9" y="352" text-anchor="middle">15/11</text><text x="806.1" y="352" text-anchor="middle">20/11</text><text x="959.4" y="352" text-anchor="middle">25/11</text></g>
+  <path class="ar a1" d="M40.0,311.2 L70.6,264.1 L101.3,245.2 L131.9,232.7 L162.6,204.4 L193.2,204.4 L223.9,204.4 L254.5,185.6 L285.2,166.7 L315.8,132.2 L346.5,116.5 L377.1,94.5 L407.7,94.5 L438.4,94.5 L469.0,91.4 L499.7,91.4 L530.3,91.4 L561.0,85.1 L591.6,75.7 L622.3,75.7 L652.9,75.7 L683.5,75.7 L714.2,75.7 L744.8,75.7 L775.5,66.2 L806.1,66.2 L836.8,66.2 L867.4,66.2 L898.1,50.5 L928.7,41.1 L959.4,41.1 L990.0,25.4 L990.0,330.0 L40.0,330.0 Z" fill="url(#ga)"/><path class="ar a2" d="M40.0,330.0 L70.6,295.5 L101.3,270.3 L131.9,267.2 L162.6,226.4 L193.2,226.4 L223.9,226.4 L254.5,210.7 L285.2,201.3 L315.8,166.7 L346.5,132.2 L377.1,107.1 L407.7,107.1 L438.4,107.1 L469.0,103.9 L499.7,103.9 L530.3,103.9 L561.0,85.1 L591.6,75.7 L622.3,63.1 L652.9,63.1 L683.5,63.1 L714.2,63.1 L744.8,63.1 L775.5,53.7 L806.1,53.7 L836.8,53.7 L867.4,50.5 L898.1,44.3 L928.7,41.1 L959.4,41.1 L990.0,38.0 L990.0,330.0 L40.0,330.0 Z" fill="url(#gb)"/>
+  <path class="ln1" d="M40.0,311.2 L70.6,264.1 L101.3,245.2 L131.9,232.7 L162.6,204.4 L193.2,204.4 L223.9,204.4 L254.5,185.6 L285.2,166.7 L315.8,132.2 L346.5,116.5 L377.1,94.5 L407.7,94.5 L438.4,94.5 L469.0,91.4 L499.7,91.4 L530.3,91.4 L561.0,85.1 L591.6,75.7 L622.3,75.7 L652.9,75.7 L683.5,75.7 L714.2,75.7 L744.8,75.7 L775.5,66.2 L806.1,66.2 L836.8,66.2 L867.4,66.2 L898.1,50.5 L928.7,41.1 L959.4,41.1 L990.0,25.4" pathLength="1"/><path class="ln2" d="M40.0,330.0 L70.6,295.5 L101.3,270.3 L131.9,267.2 L162.6,226.4 L193.2,226.4 L223.9,226.4 L254.5,210.7 L285.2,201.3 L315.8,166.7 L346.5,132.2 L377.1,107.1 L407.7,107.1 L438.4,107.1 L469.0,103.9 L499.7,103.9 L530.3,103.9 L561.0,85.1 L591.6,75.7 L622.3,63.1 L652.9,63.1 L683.5,63.1 L714.2,63.1 L744.8,63.1 L775.5,53.7 L806.1,53.7 L836.8,53.7 L867.4,50.5 L898.1,44.3 L928.7,41.1 L959.4,41.1 L990.0,38.0" pathLength="1"/>
+  <circle class="pt p1" cx="40.0" cy="311.2" r="5" style="--k:0"><title>26/10: 6</title></circle><circle class="pt p1" cx="70.6" cy="264.1" r="5" style="--k:1"><title>27/10: 21</title></circle><circle class="pt p1" cx="101.3" cy="245.2" r="5" style="--k:2"><title>28/10: 27</title></circle><circle class="pt p1" cx="131.9" cy="232.7" r="5" style="--k:3"><title>29/10: 31</title></circle><circle class="pt p1" cx="162.6" cy="204.4" r="5" style="--k:4"><title>30/10: 40</title></circle><circle class="pt p1" cx="254.5" cy="185.6" r="5" style="--k:7"><title>02/11: 46</title></circle><circle class="pt p1" cx="285.2" cy="166.7" r="5" style="--k:8"><title>03/11: 52</title></circle><circle class="pt p1" cx="315.8" cy="132.2" r="5" style="--k:9"><title>04/11: 63</title></circle><circle class="pt p1" cx="346.5" cy="116.5" r="5" style="--k:10"><title>05/11: 68</title></circle><circle class="pt p1" cx="377.1" cy="94.5" r="5" style="--k:11"><title>06/11: 75</title></circle><circle class="pt p1" cx="469.0" cy="91.4" r="5" style="--k:14"><title>09/11: 76</title></circle><circle class="pt p1" cx="561.0" cy="85.1" r="5" style="--k:17"><title>12/11: 78</title></circle><circle class="pt p1" cx="591.6" cy="75.7" r="5" style="--k:18"><title>13/11: 81</title></circle><circle class="pt p1" cx="775.5" cy="66.2" r="5" style="--k:24"><title>19/11: 84</title></circle><circle class="pt p1" cx="898.1" cy="50.5" r="5" style="--k:28"><title>23/11: 89</title></circle><circle class="pt p1" cx="928.7" cy="41.1" r="5" style="--k:29"><title>24/11: 92</title></circle><circle class="pt p1" cx="990.0" cy="25.4" r="5" style="--k:31"><title>26/11: 97</title></circle><circle class="pt p2" cx="70.6" cy="295.5" r="5" style="--k:1"><title>27/10: 11</title></circle><circle class="pt p2" cx="101.3" cy="270.3" r="5" style="--k:2"><title>28/10: 19</title></circle><circle class="pt p2" cx="131.9" cy="267.2" r="5" style="--k:3"><title>29/10: 20</title></circle><circle class="pt p2" cx="162.6" cy="226.4" r="5" style="--k:4"><title>30/10: 33</title></circle><circle class="pt p2" cx="254.5" cy="210.7" r="5" style="--k:7"><title>02/11: 38</title></circle><circle class="pt p2" cx="285.2" cy="201.3" r="5" style="--k:8"><title>03/11: 41</title></circle><circle class="pt p2" cx="315.8" cy="166.7" r="5" style="--k:9"><title>04/11: 52</title></circle><circle class="pt p2" cx="346.5" cy="132.2" r="5" style="--k:10"><title>05/11: 63</title></circle><circle class="pt p2" cx="377.1" cy="107.1" r="5" style="--k:11"><title>06/11: 71</title></circle><circle class="pt p2" cx="469.0" cy="103.9" r="5" style="--k:14"><title>09/11: 72</title></circle><circle class="pt p2" cx="561.0" cy="85.1" r="5" style="--k:17"><title>12/11: 78</title></circle><circle class="pt p2" cx="591.6" cy="75.7" r="5" style="--k:18"><title>13/11: 81</title></circle><circle class="pt p2" cx="622.3" cy="63.1" r="5" style="--k:19"><title>14/11: 85</title></circle><circle class="pt p2" cx="775.5" cy="53.7" r="5" style="--k:24"><title>19/11: 88</title></circle><circle class="pt p2" cx="867.4" cy="50.5" r="5" style="--k:27"><title>22/11: 89</title></circle><circle class="pt p2" cx="898.1" cy="44.3" r="5" style="--k:28"><title>23/11: 91</title></circle><circle class="pt p2" cx="928.7" cy="41.1" r="5" style="--k:29"><title>24/11: 92</title></circle><circle class="pt p2" cx="990.0" cy="38.0" r="5" style="--k:31"><title>26/11: 93</title></circle>
+  <line class="scan" x1="0" x2="0" y1="16" y2="330.0"/>
+</svg></div>
+  </div>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Contexto e implementaciones">
+  <div class="split" style="grid-template-columns:.56fr 1.44fr;align-items:center">
+    <div>
+      <div class="eyebrow r">23 · Más contexto</div>
+      <h2 class="r" style="--i:1;font-size:clamp(32px,3.3vw,64px)">Cada sesión dejaba <span class="red">más contexto</span>.</h2>
+      <p class="lead r" style="--i:2">Cada barra es todo el contexto escrito que tenían los agentes ese día. Crece con cada entrega, y con él la batería de pruebas que deja cada implementación.</p>
+      <div class="legend two r" style="--i:3">
+        <div><i style="background:var(--amber)"></i><b><span data-n="67">0</span>k → <span data-n="253">0</span>k</b><span>tokens de contexto real en el repositorio</span></div>
+        <div><i style="background:var(--ib)"></i><b><span data-n="14">0</span> → <span data-n="153">0</span></b><span>pruebas de API en cada entrega</span></div>
+      </div>
+    </div>
+    <div class="lwrap r" style="--i:2"><svg class="xchart" viewBox="0 0 1000 400" role="img" aria-label="Contexto documentado por día y tipo, y pruebas de API por entrega">
+  <g class="grid"><line x1="50" x2="950" y1="366.0" y2="366.0"/><text x="42" y="371.0" text-anchor="end">0k</text><line x1="50" x2="950" y1="283.0" y2="283.0"/><text x="42" y="288.0" text-anchor="end">70k</text><line x1="50" x2="950" y1="200.0" y2="200.0"/><text x="42" y="205.0" text-anchor="end">140k</text><line x1="50" x2="950" y1="117.0" y2="117.0"/><text x="42" y="122.0" text-anchor="end">210k</text><line x1="50" x2="950" y1="34.0" y2="34.0"/><text x="42" y="39.0" text-anchor="end">280k</text><text class="rt" x="958" y="371.0">0</text><text class="rt" x="958" y="276.1">50</text><text class="rt" x="958" y="181.3">100</text><text class="rt" x="958" y="86.4">150</text><text x="64.1" y="392" text-anchor="middle">26/10</text><text x="204.7" y="392" text-anchor="middle">31/10</text><text x="345.3" y="392" text-anchor="middle">05/11</text><text x="485.9" y="392" text-anchor="middle">10/11</text><text x="626.6" y="392" text-anchor="middle">15/11</text><text x="767.2" y="392" text-anchor="middle">20/11</text><text x="907.8" y="392" text-anchor="middle">25/11</text></g>
+  <g class="sb" style="--k:0"><title>26/10: ≈67k tokens · Documentación técnica 30k · ADR 0k · AI_LOG 0k · Prompts 22k · todo/ y backlog 14k · Agentes 1k</title><rect x="53.9" y="330.4" width="20.2" height="35.6" fill="#f0b03a"/><rect x="53.9" y="304.3" width="20.2" height="26.1" fill="#5b93ea"/><rect x="53.9" y="287.7" width="20.2" height="16.6" fill="#78716c"/><rect x="53.9" y="286.6" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:0" class="bt" x="64.1" y="280.6" text-anchor="middle">67</text><g class="sb" style="--k:1"><title>27/10: ≈105k tokens · Documentación técnica 60k · ADR 1k · AI_LOG 5k · Prompts 22k · todo/ y backlog 16k · Agentes 1k</title><rect x="82.1" y="294.9" width="20.2" height="71.1" fill="#f0b03a"/><rect x="82.1" y="293.7" width="20.2" height="1.2" fill="#e5394f"/><rect x="82.1" y="287.7" width="20.2" height="5.9" fill="#9b82f0"/><rect x="82.1" y="261.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="82.1" y="242.7" width="20.2" height="19.0" fill="#78716c"/><rect x="82.1" y="241.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:1" class="bt" x="92.2" y="235.5" text-anchor="middle">105</text><g class="sb" style="--k:2"><title>28/10: ≈122k tokens · Documentación técnica 72k · ADR 2k · AI_LOG 8k · Prompts 22k · todo/ y backlog 17k · Agentes 1k</title><rect x="110.2" y="280.6" width="20.2" height="85.4" fill="#f0b03a"/><rect x="110.2" y="278.3" width="20.2" height="2.4" fill="#e5394f"/><rect x="110.2" y="268.8" width="20.2" height="9.5" fill="#9b82f0"/><rect x="110.2" y="242.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="110.2" y="222.5" width="20.2" height="20.2" fill="#78716c"/><rect x="110.2" y="221.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:3"><title>29/10: ≈121k tokens · Documentación técnica 71k · ADR 2k · AI_LOG 8k · Prompts 22k · todo/ y backlog 17k · Agentes 1k</title><rect x="138.3" y="281.8" width="20.2" height="84.2" fill="#f0b03a"/><rect x="138.3" y="279.4" width="20.2" height="2.4" fill="#e5394f"/><rect x="138.3" y="270.0" width="20.2" height="9.5" fill="#9b82f0"/><rect x="138.3" y="243.9" width="20.2" height="26.1" fill="#5b93ea"/><rect x="138.3" y="223.7" width="20.2" height="20.2" fill="#78716c"/><rect x="138.3" y="222.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:4"><title>30/10: ≈144k tokens · Documentación técnica 86k · ADR 4k · AI_LOG 12k · Prompts 22k · todo/ y backlog 19k · Agentes 1k</title><rect x="166.4" y="264.0" width="20.2" height="102.0" fill="#f0b03a"/><rect x="166.4" y="259.3" width="20.2" height="4.7" fill="#e5394f"/><rect x="166.4" y="245.1" width="20.2" height="14.2" fill="#9b82f0"/><rect x="166.4" y="219.0" width="20.2" height="26.1" fill="#5b93ea"/><rect x="166.4" y="196.4" width="20.2" height="22.5" fill="#78716c"/><rect x="166.4" y="195.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:4" class="bt" x="176.6" y="189.3" text-anchor="middle">144</text><g class="sb" style="--k:5"><title>31/10: ≈144k tokens · Documentación técnica 86k · ADR 4k · AI_LOG 12k · Prompts 22k · todo/ y backlog 19k · Agentes 1k</title><rect x="194.6" y="264.0" width="20.2" height="102.0" fill="#f0b03a"/><rect x="194.6" y="259.3" width="20.2" height="4.7" fill="#e5394f"/><rect x="194.6" y="245.1" width="20.2" height="14.2" fill="#9b82f0"/><rect x="194.6" y="219.0" width="20.2" height="26.1" fill="#5b93ea"/><rect x="194.6" y="196.4" width="20.2" height="22.5" fill="#78716c"/><rect x="194.6" y="195.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:6"><title>01/11: ≈144k tokens · Documentación técnica 86k · ADR 4k · AI_LOG 12k · Prompts 22k · todo/ y backlog 19k · Agentes 1k</title><rect x="222.7" y="264.0" width="20.2" height="102.0" fill="#f0b03a"/><rect x="222.7" y="259.3" width="20.2" height="4.7" fill="#e5394f"/><rect x="222.7" y="245.1" width="20.2" height="14.2" fill="#9b82f0"/><rect x="222.7" y="219.0" width="20.2" height="26.1" fill="#5b93ea"/><rect x="222.7" y="196.4" width="20.2" height="22.5" fill="#78716c"/><rect x="222.7" y="195.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:7"><title>02/11: ≈172k tokens · Documentación técnica 102k · ADR 5k · AI_LOG 15k · Prompts 22k · todo/ y backlog 27k · Agentes 1k</title><rect x="250.8" y="245.1" width="20.2" height="120.9" fill="#f0b03a"/><rect x="250.8" y="239.1" width="20.2" height="5.9" fill="#e5394f"/><rect x="250.8" y="221.3" width="20.2" height="17.8" fill="#9b82f0"/><rect x="250.8" y="195.3" width="20.2" height="26.1" fill="#5b93ea"/><rect x="250.8" y="163.2" width="20.2" height="32.0" fill="#78716c"/><rect x="250.8" y="162.1" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:7" class="bt" x="260.9" y="156.1" text-anchor="middle">172</text><g class="sb" style="--k:8"><title>03/11: ≈177k tokens · Documentación técnica 105k · ADR 5k · AI_LOG 17k · Prompts 22k · todo/ y backlog 27k · Agentes 1k</title><rect x="278.9" y="241.5" width="20.2" height="124.5" fill="#f0b03a"/><rect x="278.9" y="235.6" width="20.2" height="5.9" fill="#e5394f"/><rect x="278.9" y="215.4" width="20.2" height="20.2" fill="#9b82f0"/><rect x="278.9" y="189.3" width="20.2" height="26.1" fill="#5b93ea"/><rect x="278.9" y="157.3" width="20.2" height="32.0" fill="#78716c"/><rect x="278.9" y="156.1" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:9"><title>04/11: ≈199k tokens · Documentación técnica 115k · ADR 5k · AI_LOG 25k · Prompts 22k · todo/ y backlog 31k · Agentes 1k</title><rect x="307.1" y="229.6" width="20.2" height="136.4" fill="#f0b03a"/><rect x="307.1" y="223.7" width="20.2" height="5.9" fill="#e5394f"/><rect x="307.1" y="194.1" width="20.2" height="29.6" fill="#9b82f0"/><rect x="307.1" y="168.0" width="20.2" height="26.1" fill="#5b93ea"/><rect x="307.1" y="131.2" width="20.2" height="36.8" fill="#78716c"/><rect x="307.1" y="130.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:10"><title>05/11: ≈214k tokens · Documentación técnica 124k · ADR 5k · AI_LOG 30k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="335.2" y="219.0" width="20.2" height="147.0" fill="#f0b03a"/><rect x="335.2" y="213.0" width="20.2" height="5.9" fill="#e5394f"/><rect x="335.2" y="177.5" width="20.2" height="35.6" fill="#9b82f0"/><rect x="335.2" y="151.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="335.2" y="113.4" width="20.2" height="37.9" fill="#78716c"/><rect x="335.2" y="112.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:11"><title>06/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="363.3" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="363.3" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="363.3" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="363.3" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="363.3" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="363.3" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:11" class="bt" x="373.4" y="87.3" text-anchor="middle">230</text><g class="sb" style="--k:12"><title>07/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="391.4" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="391.4" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="391.4" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="391.4" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="391.4" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="391.4" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:13"><title>08/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="419.6" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="419.6" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="419.6" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="419.6" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="419.6" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="419.6" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:14"><title>09/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="447.7" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="447.7" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="447.7" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="447.7" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="447.7" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="447.7" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:15"><title>10/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="475.8" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="475.8" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="475.8" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="475.8" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="475.8" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="475.8" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:16"><title>11/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="503.9" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="503.9" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="503.9" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="503.9" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="503.9" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="503.9" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:17"><title>12/11: ≈235k tokens · Documentación técnica 138k · ADR 5k · AI_LOG 37k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="532.1" y="202.4" width="20.2" height="163.6" fill="#f0b03a"/><rect x="532.1" y="196.4" width="20.2" height="5.9" fill="#e5394f"/><rect x="532.1" y="152.6" width="20.2" height="43.9" fill="#9b82f0"/><rect x="532.1" y="126.5" width="20.2" height="26.1" fill="#5b93ea"/><rect x="532.1" y="88.5" width="20.2" height="37.9" fill="#78716c"/><rect x="532.1" y="87.4" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:18"><title>13/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="560.2" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="560.2" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="560.2" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="560.2" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="560.2" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="560.2" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:19"><title>14/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="588.3" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="588.3" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="588.3" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="588.3" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="588.3" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="588.3" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:20"><title>15/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="616.4" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="616.4" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="616.4" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="616.4" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="616.4" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="616.4" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:21"><title>16/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="644.6" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="644.6" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="644.6" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="644.6" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="644.6" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="644.6" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:22"><title>17/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="672.7" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="672.7" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="672.7" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="672.7" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="672.7" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="672.7" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:23"><title>18/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="700.8" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="700.8" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="700.8" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="700.8" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="700.8" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="700.8" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:24"><title>19/11: ≈245k tokens · Documentación técnica 143k · ADR 5k · AI_LOG 41k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="728.9" y="196.4" width="20.2" height="169.6" fill="#f0b03a"/><rect x="728.9" y="190.5" width="20.2" height="5.9" fill="#e5394f"/><rect x="728.9" y="141.9" width="20.2" height="48.6" fill="#9b82f0"/><rect x="728.9" y="115.8" width="20.2" height="26.1" fill="#5b93ea"/><rect x="728.9" y="76.7" width="20.2" height="39.1" fill="#78716c"/><rect x="728.9" y="75.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:25"><title>20/11: ≈245k tokens · Documentación técnica 143k · ADR 5k · AI_LOG 41k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="757.1" y="196.4" width="20.2" height="169.6" fill="#f0b03a"/><rect x="757.1" y="190.5" width="20.2" height="5.9" fill="#e5394f"/><rect x="757.1" y="141.9" width="20.2" height="48.6" fill="#9b82f0"/><rect x="757.1" y="115.8" width="20.2" height="26.1" fill="#5b93ea"/><rect x="757.1" y="76.7" width="20.2" height="39.1" fill="#78716c"/><rect x="757.1" y="75.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:26"><title>21/11: ≈245k tokens · Documentación técnica 143k · ADR 5k · AI_LOG 41k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="785.2" y="196.4" width="20.2" height="169.6" fill="#f0b03a"/><rect x="785.2" y="190.5" width="20.2" height="5.9" fill="#e5394f"/><rect x="785.2" y="141.9" width="20.2" height="48.6" fill="#9b82f0"/><rect x="785.2" y="115.8" width="20.2" height="26.1" fill="#5b93ea"/><rect x="785.2" y="76.7" width="20.2" height="39.1" fill="#78716c"/><rect x="785.2" y="75.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:27"><title>22/11: ≈245k tokens · Documentación técnica 143k · ADR 5k · AI_LOG 41k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="813.3" y="196.4" width="20.2" height="169.6" fill="#f0b03a"/><rect x="813.3" y="190.5" width="20.2" height="5.9" fill="#e5394f"/><rect x="813.3" y="141.9" width="20.2" height="48.6" fill="#9b82f0"/><rect x="813.3" y="115.8" width="20.2" height="26.1" fill="#5b93ea"/><rect x="813.3" y="76.7" width="20.2" height="39.1" fill="#78716c"/><rect x="813.3" y="75.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:28"><title>23/11: ≈251k tokens · Documentación técnica 147k · ADR 5k · AI_LOG 43k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="841.4" y="191.7" width="20.2" height="174.3" fill="#f0b03a"/><rect x="841.4" y="185.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="841.4" y="134.8" width="20.2" height="51.0" fill="#9b82f0"/><rect x="841.4" y="108.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="841.4" y="69.6" width="20.2" height="39.1" fill="#78716c"/><rect x="841.4" y="68.4" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:29"><title>24/11: ≈251k tokens · Documentación técnica 147k · ADR 5k · AI_LOG 43k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="869.6" y="191.7" width="20.2" height="174.3" fill="#f0b03a"/><rect x="869.6" y="185.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="869.6" y="134.8" width="20.2" height="51.0" fill="#9b82f0"/><rect x="869.6" y="108.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="869.6" y="69.6" width="20.2" height="39.1" fill="#78716c"/><rect x="869.6" y="68.4" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:30"><title>25/11: ≈251k tokens · Documentación técnica 147k · ADR 5k · AI_LOG 43k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="897.7" y="191.7" width="20.2" height="174.3" fill="#f0b03a"/><rect x="897.7" y="185.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="897.7" y="134.8" width="20.2" height="51.0" fill="#9b82f0"/><rect x="897.7" y="108.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="897.7" y="69.6" width="20.2" height="39.1" fill="#78716c"/><rect x="897.7" y="68.4" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:31"><title>26/11: ≈253k tokens · Documentación técnica 148k · ADR 5k · AI_LOG 44k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="925.8" y="190.5" width="20.2" height="175.5" fill="#f0b03a"/><rect x="925.8" y="184.6" width="20.2" height="5.9" fill="#e5394f"/><rect x="925.8" y="132.4" width="20.2" height="52.2" fill="#9b82f0"/><rect x="925.8" y="106.3" width="20.2" height="26.1" fill="#5b93ea"/><rect x="925.8" y="67.2" width="20.2" height="39.1" fill="#78716c"/><rect x="925.8" y="66.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:31" class="bt" x="935.9" y="60.0" text-anchor="middle">253</text>
+  <path class="tl" d="M92.2,339.4 L120.3,227.5 L289.1,155.4 L317.2,134.5 L345.3,75.7 L935.9,75.7" pathLength="1"/><g class="td" style="--k:0"><circle cx="92.2" cy="339.4" r="6"/><text x="104.2" y="345.4" text-anchor="start">14 <tspan>SP-75</tspan></text></g><g class="td" style="--k:1"><circle cx="120.3" cy="227.5" r="6"/><text x="130.3" y="215.5" text-anchor="start">73 <tspan>#81</tspan></text></g><g class="td" style="--k:2"><circle cx="289.1" cy="155.4" r="6"/><text x="279.1" y="175.4" text-anchor="end">111 <tspan>#107</tspan></text></g><g class="td" style="--k:3"><circle cx="317.2" cy="134.5" r="6"/><text x="327.2" y="122.5" text-anchor="start">122 <tspan>#116</tspan></text></g><g class="td" style="--k:4"><circle cx="345.3" cy="75.7" r="6"/><text x="335.3" y="95.7" text-anchor="end">153 <tspan>#164</tspan></text></g>
+</svg><div class="clegend"><span><i style="background:#f0b03a"></i>Documentación técnica</span><span><i style="background:#e5394f"></i>ADR</span><span><i style="background:#9b82f0"></i>AI_LOG</span><span><i style="background:#5b93ea"></i>Prompts</span><span><i style="background:#78716c"></i>todo/ y backlog</span><span><i style="background:#2bc0aa"></i>Agentes</span><span><i class="tli"></i>Pruebas de API (eje derecho)</span></div>
+      <p class="caption">Contexto: docs/, prompts/, todo/ y agentes en Git al final de cada día, ≈ caracteres ÷ 4. Pruebas: npm test registrado en AI_LOG.</p></div>
+  </div>
+</section>
+
+<section data-who="al" class="slide" aria-label="Commits en el arranque">
+  <div class="eyebrow r">24 · El arranque, en datos</div>
+  <h2 class="r" style="--i:1">Un día escribiendo contexto. <span class="red">Al siguiente, ×3.</span></h2>
+  <div class="cstats">
+    <div class="stat r" style="--i:2"><div class="v"><span data-n="28">0</span></div><div class="l"><b>26/10 · día 0</b> · documentación, backlog y prompts. Aún sin sesiones agénticas.</div></div>
+    <div class="stat hotstat r" style="--i:3"><div class="v"><span data-n="86">0</span></div><div class="l"><b>27/10 · día 1</b> · primeras 11 sesiones registradas en AI_LOG con el flujo.</div></div>
+    <div class="stat r" style="--i:4"><div class="v"><span data-n="183">0</span></div><div class="l"><b>Semana 1</b> · commits del Sprint 1, con el flujo agéntico desde el segundo día.</div></div>
+  </div>
+  <div class="cchart r" style="--i:5">
+    <div class="callout"><b>27/10</b> Arranca el flujo agéntico</div>
+    <div class="cbars"><div class="cb bar0" style="--h:32.6%;--k:0" title="26/10: 28 commits"><i><b>28</b></i><span>26/10</span></div><div class="cb bar1" style="--h:100.0%;--k:1" title="27/10: 86 commits"><i><b>86</b></i><span>27/10</span></div><div class="cb " style="--h:38.4%;--k:2" title="28/10: 33 commits"><i><b>33</b></i><span></span></div><div class="cb " style="--h:2.3%;--k:3" title="29/10: 2 commits"><i><b>2</b></i><span>29/10</span></div><div class="cb " style="--h:39.5%;--k:4" title="30/10: 34 commits"><i><b>34</b></i><span></span></div><div class="cb " style="--h:0.0%;--k:5" title="31/10: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:0.0%;--k:6" title="01/11: 0 commits"><i><b></b></i><span>01/11</span></div><div class="cb " style="--h:29.1%;--k:7" title="02/11: 25 commits"><i><b>25</b></i><span></span></div><div class="cb " style="--h:17.4%;--k:8" title="03/11: 15 commits"><i><b>15</b></i><span></span></div><div class="cb " style="--h:43.0%;--k:9" title="04/11: 37 commits"><i><b>37</b></i><span>04/11</span></div><div class="cb " style="--h:20.9%;--k:10" title="05/11: 18 commits"><i><b>18</b></i><span></span></div><div class="cb " style="--h:26.7%;--k:11" title="06/11: 23 commits"><i><b>23</b></i><span></span></div><div class="cb " style="--h:0.0%;--k:12" title="07/11: 0 commits"><i><b></b></i><span>07/11</span></div><div class="cb " style="--h:0.0%;--k:13" title="08/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:2.3%;--k:14" title="09/11: 2 commits"><i><b>2</b></i><span></span></div><div class="cb " style="--h:0.0%;--k:15" title="10/11: 0 commits"><i><b></b></i><span>10/11</span></div><div class="cb " style="--h:0.0%;--k:16" title="11/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:7.0%;--k:17" title="12/11: 6 commits"><i><b>6</b></i><span></span></div><div class="cb " style="--h:10.5%;--k:18" title="13/11: 9 commits"><i><b>9</b></i><span>13/11</span></div><div class="cb " style="--h:0.0%;--k:19" title="14/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:0.0%;--k:20" title="15/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:0.0%;--k:21" title="16/11: 0 commits"><i><b></b></i><span>16/11</span></div><div class="cb " style="--h:0.0%;--k:22" title="17/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:0.0%;--k:23" title="18/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:14.0%;--k:24" title="19/11: 12 commits"><i><b>12</b></i><span>19/11</span></div><div class="cb " style="--h:0.0%;--k:25" title="20/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:0.0%;--k:26" title="21/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:0.0%;--k:27" title="22/11: 0 commits"><i><b></b></i><span>22/11</span></div><div class="cb " style="--h:66.3%;--k:28" title="23/11: 57 commits"><i><b>57</b></i><span></span></div><div class="cb " style="--h:8.1%;--k:29" title="24/11: 7 commits"><i><b>7</b></i><span></span></div><div class="cb " style="--h:0.0%;--k:30" title="25/11: 0 commits"><i><b></b></i><span>25/11</span></div><div class="cb " style="--h:9.3%;--k:31" title="26/11: 8 commits"><i><b>8</b></i><span></span></div></div>
+  </div>
+  <div class="cweeks r" style="--i:6"><div><span>Semana 1 · 26/10–01/11</span><b>183</b></div><div><span>Semana 2 · 02–08/11</span><b>118</b></div><div><span>Semana 3 · 09–15/11</span><b>17</b></div><div><span>Semana 4 · 16–22/11</span><b>12</b></div><div><span>Semana 5 · 23–26/11</span><b>72</b></div></div>
+  <p class="caption r" style="--i:7">Commits por día en todas las ramas (git log --all), del 26/10 al 26/11/2026. Datos reales del repositorio.</p>
+</section>
+
+<section data-who="al" class="slide" aria-label="Resultados">
+  <div class="eyebrow r">25 · Resultados</div>
+  <h2 class="r" style="--i:1">Un mes de trabajo, <span class="red">medido en el repositorio</span>.</h2>
+  <div class="stats">
+    <div class="stat r" style="--i:2"><div class="v"><span data-n="381">0</span></div><div class="l">commits en el repositorio principal</div></div>
+    <div class="stat r" style="--i:3"><div class="v"><span data-n="200">0</span><small>+</small></div><div class="l">issues y pull requests trazadas</div></div>
+    <div class="stat r" style="--i:4"><div class="v"><span data-n="75">0</span></div><div class="l">documentos en <span class="mono">docs/</span>, 7 de ellos ADR</div></div>
+    <div class="stat r" style="--i:5"><div class="v"><span data-n="93">0</span></div><div class="l">sesiones asistidas registradas en AI_LOG</div></div>
+  </div>
+  <div class="cards c3" style="margin-top:14px">
+    <div class="card r" style="--i:6"><span class="k">Producto</span><p>Cuentas con sesiones revocables, proyectos, subida ZIP, análisis, grafo, resultados, informe y panel de administración.</p></div>
+    <div class="card r" style="--i:7"><span class="k">Proceso</span><p>17 prompts de módulo, 2 agentes de repositorio y 4 workflows de CI y despliegue.</p></div>
+    <div class="card r" style="--i:8"><span class="k">Equipo</span><p>Tres personas con áreas propias que trabajan en paralelo sin pisarse gracias a la misma documentación.</p></div>
+  </div>
+</section>
+
+<section data-who="al" class="slide end" aria-label="Cierre">
+  <div class="eyebrow r">Conclusión</div>
+  <h1 class="r" style="--i:1">Menos tokens.<br/><span class="grad">Más producto.</span></h1>
+  <p class="lead r" style="--i:2">El desarrollo agéntico no consiste en pedir más a la IA, sino en darle menos y mejor: contexto por capas, roles acotados, verificación automática y decisiones humanas.</p>
+  <div class="row r" style="--i:3">
+    <span class="pill"><span class="d"></span>github.com/SPICENODE/agentes-spicenode</span>
+    <span class="pill">spicenode.github.io/agentes-spicenode</span>
+    <span class="pill">¿Preguntas?</span>
+  </div>
+  <div class="tagline r" style="--i:4">spice node · Analyze · Optimize · Build</div>
+</section>
+
+</main>
+
+<div class="dots" id="dots" aria-hidden="true"></div>
+<nav class="nav" aria-label="Navegación">
+  <span class="count" id="count">01 / 22</span>
+  <button id="prev" aria-label="Diapositiva anterior">←</button>
+  <button id="next" aria-label="Diapositiva siguiente">→</button>
+</nav>
+<div class="progress" id="progress"></div>
+<div class="handoff" id="handoff" aria-hidden="true"><div class="wipe"></div><div class="txt"></div></div>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const dots = document.getElementById('dots');
+  const count = document.getElementById('count');
+  const progress = document.getElementById('progress');
+  const glows = document.querySelectorAll('.glow');
+  const whoBox = document.getElementById('who');
+  const handoff = document.getElementById('handoff');
+  let reduce = false; // la presentación anima siempre; tecla M = modo sin movimiento
+  const PEOPLE = {
+    al: { name: 'Alejandro', role: 'Frontend · estética', ini: 'AL', color: 'var(--al)' },
+    jo: { name: 'Jose', role: 'Tech Lead', ini: 'JP', color: 'var(--jo)' },
+    ib: { name: 'Ibai', role: 'Backend · administración', ini: 'IH', color: 'var(--ib)' },
+  };
+  let cur = -1, lock = false, mx = 0, my = 0, slideShift = [0, 0];
+
+  /* --- palabras de los titulares --- */
+  function splitWords(el, state) {
+    [...el.childNodes].forEach(node => {
+      if (node.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        node.textContent.split(/(\s+)/).forEach(tok => {
+          if (!tok) return;
+          if (/^\s+$/.test(tok)) { frag.appendChild(document.createTextNode(tok)); return; }
+          const s = document.createElement('span');
+          s.className = 'w';
+          s.style.setProperty('--wd', state.base + state.n++ * 0.055 + 's');
+          s.textContent = tok;
+          frag.appendChild(s);
+        });
+        node.replaceWith(frag);
+      } else if (node.nodeType === 1 && node.tagName !== 'BR') {
+        if (node.classList.contains('grad')) {
+          node.classList.add('w');
+          node.style.setProperty('--wd', state.base + state.n++ * 0.055 + 's');
+        } else splitWords(node, state);
+      }
+    });
+  }
+  document.querySelectorAll('.slide h1, .slide h2').forEach(h => {
+    const i = parseFloat(getComputedStyle(h).getPropertyValue('--i')) || 0;
+    splitWords(h, { base: i * 0.09 + 0.15, n: 0 });
+  });
+
+  /* --- terminal línea a línea --- */
+  document.querySelectorAll('.term pre').forEach(pre => {
+    const lines = pre.innerHTML.split('\n');
+    pre.innerHTML = lines.map((l, i) => `<span class="ln" style="--li:${i}">${l || ' '}</span>`).join('\n') + '<span class="caret"></span>';
+  });
+
+  /* --- puntos y presentador --- */
+  slides.forEach((s, i) => {
+    const d = document.createElement('i');
+    d.className = s.dataset.who || '';
+    d.title = (PEOPLE[s.dataset.who] || {}).name || '';
+    d.onclick = () => go(i);
+    dots.appendChild(d);
+  });
+
+  function setWho(key, animate) {
+    const p = PEOPLE[key];
+    if (!p) return;
+    const old = whoBox.querySelector('.item:not(.out)');
+    const item = document.createElement('div');
+    item.className = 'item' + (animate ? ' in' : '');
+    item.style.setProperty('--pc', p.color);
+    item.innerHTML = `<span class="rl">${p.role}</span><span class="nm">${p.name}</span><span class="av">${p.ini}</span>`;
+    whoBox.appendChild(item);
+    if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 700); }
+    if (animate) requestAnimationFrame(() => requestAnimationFrame(() => item.classList.remove('in')));
+    document.documentElement.style.setProperty('--pc', p.color);
+  }
+
+  function playHandoff(key) {
+    if (reduce) return;
+    const p = PEOPLE[key];
+    handoff.style.setProperty('--pc', p.color);
+    handoff.querySelector('.txt').innerHTML = `<small>Turno de</small><b>${p.name}<i>.</i></b><em>${p.role}</em>`;
+    handoff.classList.remove('play'); void handoff.offsetWidth; handoff.classList.add('play');
+  }
+
+  function countUp(slide) {
+    slide.querySelectorAll('[data-n]').forEach(el => {
+      const end = +el.dataset.n;
+      if (reduce) { el.textContent = end; return; }
+      const t0 = performance.now() + 450, dur = 1600;
+      const tick = now => {
+        const p = Math.min(Math.max((now - t0) / dur, 0), 1);
+        el.textContent = Math.round(end * (1 - Math.pow(1 - p, 4)));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      el.textContent = 0;
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function placeGlows() {
+    const [sx, sy] = slideShift;
+    glows[0].style.transform = `translate(${sx * 3 + mx * 2}vw, ${sy * 4 + my * 2}vh)`;
+    glows[1].style.transform = `translate(${-sx * 2 - mx * 3}vw, ${-sy * 3 - my * 3}vh)`;
+    glows[2].style.transform = `translate(${-sx * 1.5 + mx * 4}vw, ${sy * 2 + my * 4}vh)`;
+  }
+
+  function go(n) {
+    if (n < 0 || n >= slides.length || n === cur) return;
+    const prevWho = cur >= 0 ? slides[cur].dataset.who : null;
+    slides.forEach((s, i) => {
+      s.classList.toggle('on', i === n);
+      s.classList.toggle('prev', i < n);
+      s.setAttribute('aria-hidden', i !== n);
+    });
+    [...dots.children].forEach((d, i) => d.classList.toggle('on', i === n));
+    cur = n;
+    count.textContent = String(n + 1).padStart(2, '0') + ' / ' + slides.length;
+    progress.style.width = ((n + 1) / slides.length * 100) + '%';
+    slideShift = [n % 5, n % 4];
+    placeGlows();
+    const who = slides[n].dataset.who;
+    if (who !== prevWho) {
+      setWho(who, prevWho !== null);
+      if (prevWho !== null) playHandoff(who);
+    }
+    countUp(slides[n]);
+    history.replaceState(null, '', '#' + (n + 1));
+  }
+
+  const step = d => { if (lock) return; lock = true; go(cur + d); setTimeout(() => lock = false, 650); };
+  document.getElementById('next').onclick = () => step(1);
+  document.getElementById('prev').onclick = () => step(-1);
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); step(1); }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); step(-1); }
+    if (e.key === 'Home') go(0);
+    if (e.key === 'End') go(slides.length - 1);
+    if (e.key === 'm' || e.key === 'M') { reduce = !reduce; document.documentElement.classList.toggle('calm', reduce); }
+    if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  addEventListener('wheel', e => { if (Math.abs(e.deltaY) > 30) step(e.deltaY > 0 ? 1 : -1); }, { passive: true });
+  let tx = null;
+  addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+  addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); tx = null; });
+
+  /* --- ratón: parallax, foco e inclinación --- */
+  {
+    addEventListener('pointermove', e => {
+      if (reduce) return;
+      mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5;
+      placeGlows();
+    }, { passive: true });
+    document.querySelectorAll('.card, .anode, .lane, .stat').forEach(c => {
+      c.addEventListener('pointermove', e => {
+        if (reduce) return;
+        const r = c.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        c.style.setProperty('--mx', px * 100 + '%'); c.style.setProperty('--my', py * 100 + '%');
+        c.style.transitionDelay = '0s';
+        c.style.transform = `perspective(900px) rotateX(${(0.5 - py) * 6}deg) rotateY(${(px - 0.5) * 7}deg) translateY(-3px)`;
+      });
+      c.addEventListener('pointerleave', () => { c.style.transform = ''; });
+    });
+  }
+
+  /* --- brasas --- */
+  const cv = document.getElementById('embers');
+  if (cv) {
+    const ctx = cv.getContext('2d');
+    let W, H, parts = [];
+    const resize = () => { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; };
+    resize(); addEventListener('resize', resize);
+    const spawn = (y) => ({ x: Math.random() * W, y: y ?? H + Math.random() * H * 0.2, r: (Math.random() * 1.8 + 0.6) * devicePixelRatio,
+      vy: (Math.random() * 0.45 + 0.2) * devicePixelRatio, vx: (Math.random() - 0.5) * 0.25, a: Math.random() * 0.5 + 0.2, ph: Math.random() * 6.28 });
+    for (let i = 0; i < 46; i++) parts.push(spawn(Math.random() * H));
+    const loop = t => {
+      ctx.clearRect(0, 0, W, H);
+      if (!document.hidden && !reduce) {
+        for (const p of parts) {
+          p.y -= p.vy; p.x += p.vx + Math.sin(t / 1400 + p.ph) * 0.3 - mx * 0.4;
+          const life = p.y / H;
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(${230 + life * 25 | 0},${60 + life * 80 | 0},${70},${p.a * Math.min(1, life * 1.6)})`;
+          ctx.shadowColor = '#e5394f'; ctx.shadowBlur = 10 * devicePixelRatio;
+          ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+          if (p.y < -10) Object.assign(p, spawn());
+        }
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+
+  const start = Math.min(Math.max(parseInt(location.hash.slice(1)) - 1 || 0, 0), slides.length - 1);
+  requestAnimationFrame(() => go(start));
+})();
+</script>
+</body>
+</html>
