@@ -1,11 +1,11 @@
 # Guion · Desarrollo agéntico en SPICENODE
 
-**Presentación:** `presentacion-desarrollo-agentico.html` · 27 diapositivas · ~22 minutos
+**Presentación:** `presentacion-desarrollo-agentico.html` · 27 diapositivas · ~23 minutos
 
 | Bloque   | Presenta                      | Diapositivas | Tiempo  |
 | -------- | ----------------------------- | ------------ | ------- |
 | Apertura | Alejandro                     | 1–5          | ~3 min  |
-| Técnica  | Jose (Tech Lead)              | 6–16         | ~10 min |
+| Técnica  | Jose (Tech Lead)              | 6–16         | ~11 min |
 | Práctica | Ibai                          | 17–24        | ~6 min  |
 | Cierre   | Alejandro                     | 25–27        | ~3 min  |
 
@@ -76,7 +76,7 @@ solo la cortinilla «Turno de…»: es la señal para pasar el mando.
 > Debajo, arquitectura y flujo de Git. Después la tarea concreta, el prompt del
 > módulo y, solo si hace falta, los ADR. El coste fijo de cada sesión es mínimo.»
 
-### 8 · Por qué funciona — 1 min
+### 8 · Por qué funciona — 1 min 20 s
 
 - Trazabilidad: cada historia SP-xx tiene issue, rama y PR.
 - Límites con números, no con adjetivos: un agente no puede «interpretarlos».
@@ -84,14 +84,15 @@ solo la cortinilla «Turno de…»: es la señal para pasar el mando.
 - Definition of Done con comandos verificables.
 - Prohibido dar por hecho lo que no está comprobado.
 
-> **Si hay que explicar qué es un ADR** (frase para decir en voz alta):
+**Jose explica qué es un ADR** al llegar al punto de los siete ADR:
+
 > «Un ADR, *Architecture Decision Record*, es un documento corto que deja por escrito
 > una decisión técnica importante: qué decidimos, por qué y qué alternativas
 > descartamos. Por ejemplo, el ADR-003 fija que la cola de análisis va en PostgreSQL
 > y no en Redis. Así ni una persona ni un agente vuelve a abrir ese debate: lo lee y
 > lo aplica, y eso ahorra tokens y discusiones.»
->
-> Más detalle en el apartado [¿Qué es un ADR?](#qué-es-un-adr) al final del guion.
+
+Más detalle en el apartado [¿Qué es un ADR?](#qué-es-un-adr) al final del guion.
 
 ### 9 · Prompt engineering — 1 min
 
@@ -116,12 +117,22 @@ y prompts antes de programar), `/sp-revisar` (#119, tres defectos reales) y
 `/sp-relevo` (SP-75 en dos entregas). Si os preguntan: los comandos son del 1/12; las
 prácticas, de todo el proyecto, y están en `AI_LOG`.
 
-### 12 · Verificación automática — 50 s
+### 12 · Verificación automática — 1 min 10 s
 
 > «El agente propone, la CI decide. Formato, tipos, pruebas con PostgreSQL temporal,
 > pruebas del motor en Python y navegador en escritorio y móvil. Luego el gate, la
 > política de ramas, el despliegue y siempre una persona distinta del autor. Lo
 > determinista no gasta ni un token del modelo.»
+
+**Jose explica qué es la CI** justo después:
+
+> «La CI, integración continua, es un conjunto de comprobaciones automáticas que
+> GitHub ejecuta cada vez que alguien abre o actualiza una pull request: formato,
+> tipos, pruebas y build. Si algo falla, la PR no se puede integrar. Así no
+> dependemos de que la IA o una persona diga “funciona”: lo demuestra una máquina, y
+> esa comprobación no gasta ni un token.»
+
+Más detalle en el apartado [¿Qué es la CI?](#qué-es-la-ci) al final del guion.
 
 ### 13 · Ocho reglas de tokens — 40 s
 
@@ -261,7 +272,8 @@ resultados, informe y administración.
 - **¿Usasteis estos comandos durante el proyecto?** Usamos el método (capas, prompts,
   agente de Git, `AI_LOG`, relevos); los comandos `/sp-…` lo empaquetaron al final. Su
   primer uso completo es TaskFlow.
-- **¿Qué es un ADR?** Ver el apartado siguiente.
+- **¿Qué es un ADR?** Ver el apartado [¿Qué es un ADR?](#qué-es-un-adr).
+- **¿Qué es la CI?** Ver el apartado [¿Qué es la CI?](#qué-es-la-ci).
 
 ---
 
@@ -310,6 +322,47 @@ de PostgreSQL. Cualquier agente que toque la cola lo lee y no propone Redis.
 
 ---
 
+## ¿Qué es la CI?
+
+**CI** son las siglas de *Continuous Integration*: integración continua. Es un sistema
+que, cada vez que alguien sube cambios o abre una pull request, ejecuta
+automáticamente las comprobaciones del proyecto (formato, tipos, pruebas, build) en un
+servidor limpio. Si alguna falla, la PR queda marcada en rojo y no se integra.
+
+En SPICENODE la CI está hecha con **GitHub Actions** (gratuito con el Student Pack) y
+vive en `.github/workflows/`.
+
+### Nuestros workflows
+
+| Workflow            | Qué comprueba                                                                 |
+| ------------------- | ----------------------------------------------------------------------------- |
+| `quality.yml` · job estático     | `format:check`, `check` (tipos y lint), `test:regression:check`, `build` y documentación |
+| `quality.yml` · job integración  | `npm test` con PostgreSQL temporal y migraciones, `test:deploy` y `test:python` (motor) |
+| `quality.yml` · job navegador    | Playwright en escritorio y móvil, 2 shards en paralelo, con evidencia si falla |
+| `quality.yml` · gate             | Exige que todos los jobs anteriores estén en verde                            |
+| `branch-policy.yml` | Que el flujo de ramas sea `feature → develop → premain → main` y quién puede abrir PR a `main` |
+| `deploy-develop.yml`| Al integrar en `develop`, reutiliza la evidencia de la PR y despliega imágenes ARM64 en Oracle |
+
+### Por qué es clave en el desarrollo agéntico
+
+- **La IA propone, la CI decide.** Un agente puede equivocarse o afirmar que algo
+  funciona sin haberlo probado. La CI lo comprueba siempre, igual para todos.
+- **No gasta tokens.** Ejecutar 150 pruebas en GitHub Actions no consume nada del plan
+  de IA; pedirle al modelo que «revise si todo funciona» sí.
+- **Atrapa regresiones.** Las pruebas de navegador detectaron, por ejemplo, selectores
+  ambiguos tras añadir un buscador (sesión de #79 en `AI_LOG`), y se corrigieron sin
+  quitar comprobaciones.
+- **No sustituye a la persona.** CI en verde no es aprobación: siempre revisa alguien
+  distinto del autor.
+
+### CI y CD
+
+- **CI** (integración continua): comprobar automáticamente cada cambio.
+- **CD** (despliegue continuo): publicar automáticamente lo que ha pasado la CI. En
+  SPICENODE es `deploy-develop.yml`, que despliega `develop` en el servidor de Oracle.
+
+---
+
 ## Glosario de siglas y términos
 
 ### Siglas
@@ -320,7 +373,8 @@ de PostgreSQL. Cualquier agente que toque la cola lo lee y no propone Redis.
 | **AI_LOG** | Registro de sesiones con IA | `docs/AI_LOG.md`: una entrada por sesión con lo que se hizo y se comprobó. |
 | **API** | Application Programming Interface | La interfaz HTTP del backend (`/api/v1`). |
 | **ARM64** | Arquitectura de procesador ARM de 64 bits | La del servidor de Oracle donde se despliega `develop`. |
-| **CI** | Continuous Integration (integración continua) | Los workflows de GitHub Actions que validan cada PR. |
+| **CI** | Continuous Integration (integración continua) | Los workflows de GitHub Actions que validan cada PR (ver [¿Qué es la CI?](#qué-es-la-ci)). |
+| **CD** | Continuous Deployment (despliegue continuo) | `deploy-develop.yml`: despliega `develop` en Oracle tras pasar la CI. |
 | **CLI** | Command Line Interface | Programa de terminal, como el motor de análisis o `opencode`. |
 | **CODEOWNERS** | Propietarios de código | Archivo de GitHub que asigna revisores por carpeta. |
 | **CSV** | Comma-Separated Values | Formato de las hojas de sprint y backlog. |
