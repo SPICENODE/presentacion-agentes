@@ -10,7 +10,7 @@ para pantalla completa)
 
 | Archivo      | Qué es                                                              |
 | ------------ | ------------------------------------------------------------------- |
-| `index.html` | La presentación (27 diapositivas, un solo archivo HTML)             |
+| `index.html` | La presentación (26 diapositivas, un solo archivo HTML)             |
 | `guion.md`   | Guion por presentador, tiempos, preguntas probables y glosario      |
 
 ## Cómo presentarla
@@ -32,12 +32,11 @@ está diseñada, y sin ella usa la fuente del sistema.
 
 ## Reparto
 
-| Bloque   | Presenta          | Diapositivas |
-| -------- | ----------------- | ------------ |
-| Apertura | Alejandro         | 1–5          |
-| Técnica  | Jose (Tech Lead)  | 6–16         |
-| Práctica | Ibai              | 17–24        |
-| Cierre   | Alejandro         | 25–27        |
+| Parte | Presenta  | Diapositivas | Contenido |
+| ----- | --------- | ------------ | --------- |
+| 1     | Alejandro | 1–7          | Cómo trabajábamos con agentes en local |
+| 2     | Jose      | 8–16         | agentes-spicenode y SDD completo |
+| 3     | Ibai      | 17–26        | Calidad, mediciones e instalación |
 
 Al cambiar de presentador aparece la cortinilla «Turno de…».
 
@@ -47,5 +46,9 @@ Las cifras salen del repositorio de SPICENODE (`git log`, GitHub, `docs/AI_LOG.m
 registro local de la sesión de Codex de la issue #164 y, para el caso TaskFlow, del
 repositorio de ese proyecto y del registro de sesiones de OpenCode. Lo que es una
 estimación (tokens ≈ caracteres ÷ 4) se indica en la propia diapositiva.
+
+Las mediciones de la parte 3 son pasadas de Codex (plan gratuito, `gpt-6-luna`) sobre la
+historia SP-04 de TaskFlow (backend, 17 pruebas HTTP) y la SP-06 (frontend, build,
+ESLint y el motor de SPICENODE). Dos historias pequeñas: no generalizan.
 
 Equipo **SPICENODE** · Proyecto Intermodular 2026.

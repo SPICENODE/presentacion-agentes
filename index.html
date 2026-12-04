@@ -487,6 +487,14 @@ html.calm .xchart .sb,html.calm .xchart .td{transform:none!important;opacity:1!i
 .leccion p{margin-top:6px;font-size:clamp(13.5px,1vw,19px);color:var(--muted);line-height:1.55}.leccion b{color:var(--text)}
 html.calm .hito,html.calm .tl-line i{opacity:1!important;transform:none!important}
 @media (max-width:1000px){.mgrid,.timeline,.tstats{grid-template-columns:1fr 1fr}}
+
+/* tablas */
+.tb{width:100%;border-collapse:collapse;margin-top:clamp(20px,3vh,36px);font-size:clamp(12px,.95vw,18px)}
+.tb th{text-align:left;font-family:var(--mono);font-size:.8em;letter-spacing:.1em;text-transform:uppercase;color:var(--brand-2);padding:10px 14px;border-bottom:1px solid var(--border-2)}
+.tb td{padding:clamp(6px,1vh,14px) 14px;border-bottom:1px solid var(--border);color:var(--muted)}
+.tb td:first-child{color:var(--text);font-weight:600}
+
+.tb tr.hot td{background:#e5394f14}
 </style>
 </head>
 <body>
@@ -501,7 +509,6 @@ html.calm .hito,html.calm .tl-line i{opacity:1!important;transform:none!importan
 </header>
 
 <main class="deck" id="deck">
-
 <section data-who="al" class="slide cover" aria-label="Portada">
   <svg class="mark r" viewBox="0 0 64 80" fill="none" aria-hidden="true">
     <defs>
@@ -514,7 +521,7 @@ html.calm .hito,html.calm .tl-line i{opacity:1!important;transform:none!importan
   </svg>
   <div class="eyebrow r" style="--i:1">Proyecto Intermodular · 2026</div>
   <h1 class="r" style="--i:2"><span>Desarrollo</span><span class="grad">agéntico</span><span>con pocos tokens.</span></h1>
-  <p class="lead r" style="--i:3">Cómo tres personas construyeron SPICENODE en un mes con un método propio: documentación por capas, subagentes y presupuesto vigilado. Hoy lo compartimos como mod para OpenCode, Claude Code y Codex.</p>
+  <p class="lead r" style="--i:3">Cómo tres personas construyeron SPICENODE en un mes con un método propio: documentación por capas, subagentes y presupuesto vigilado. Primero cómo trabajábamos con agentes en local; después el repositorio que lo empaqueta; y al final, lo que hemos medido.</p>
   <div class="row r" style="--i:4">
     <span class="pill"><span class="d"></span>GitHub Student Developer Pack</span>
     <span class="pill">Codex · plan gratuito</span>
@@ -523,53 +530,10 @@ html.calm .hito,html.calm .tl-line i{opacity:1!important;transform:none!importan
   <div class="tagline r" style="--i:5">Analyze · Optimize · Build</div>
 </section>
 
-<section data-who="al" class="slide" aria-label="Equipo">
-  <div class="eyebrow r">01 · Quién presenta</div>
-  <h2 class="r" style="--i:1">Tres personas, <span class="red">tres partes</span> de la misma historia.</h2>
-  <div class="cards c3 team">
-    <div class="card person r" style="--i:2;--pc:var(--blue)">
-      <div class="big-av">AL</div>
-      <h3>Alejandro <small>@Rotver</small></h3>
-      <span class="k">Frontend · estética</span>
-      <p>Abre y cierra: de dónde partíamos, el problema de los tokens, la idea central y los resultados.</p>
-      <div class="slots"><span>Apertura</span><span>Resultados</span><span>Cierre</span></div>
-    </div>
-    <div class="card person lead-card r" style="--i:3;--pc:var(--brand)">
-      <div class="badge">Tech Lead</div>
-      <div class="big-av">JP</div>
-      <h3>Jose <small>@Kilichi</small></h3>
-      <span class="k">Algoritmia · arquitectura</span>
-      <p>La parte técnica: arquitectura del sistema, documentación por capas, prompts, flujo, CI, presupuesto de tokens y configuración.</p>
-      <div class="slots"><span>Arquitectura</span><span>Flujo y CI</span><span>Tokens</span><span>opencode.json</span></div>
-    </div>
-    <div class="card person r" style="--i:4;--pc:var(--teal)">
-      <div class="big-av">IH</div>
-      <h3>Ibai <small>@IbaiHdez</small></h3>
-      <span class="k">Backend · administración</span>
-      <p>Las herramientas en la práctica: reparto entre OpenCode, Codex y GitHub, los subagentes con casos reales y la gobernanza.</p>
-      <div class="slots"><span>Herramientas</span><span>Subagentes</span><span>Gobernanza</span></div>
-    </div>
-  </div>
-</section>
-
-<section data-who="al" class="slide" aria-label="Punto de partida">
-  <div class="eyebrow r">02 · Punto de partida</div>
-  <h2 class="r" style="--i:1">Mucho alcance, <span class="red">poco presupuesto</span> y un calendario corto.</h2>
-  <div class="cards c3">
-    <div class="card r" style="--i:2"><span class="k">Equipo</span><h3>3 personas, roles claros</h3><p>Algoritmia y análisis, backend y administración, frontend y estética. Cada uno con su área en el tablero.</p></div>
-    <div class="card r" style="--i:3"><span class="k">Tiempo</span><h3>~1 mes, 2 sprints</h3><p>Del primer commit (26 oct) a la entrega (26 nov). Sprints semanales con revisión del profesor.</p></div>
-    <div class="card r" style="--i:4"><span class="k">Recursos</span><h3>Cero coste en licencias</h3><p>GitHub for Students, Codex en su plan gratuito y OpenCode como cliente abierto. Los tokens eran el recurso escaso.</p></div>
-  </div>
-  <div class="card r" style="--i:5;margin-top:14px">
-    <span class="k">El producto</span>
-    <p style="font-size:16px;margin:0">Una plataforma web donde subes el ZIP de un proyecto JS/JSX/TS/TSX y obtienes un <b style="color:var(--text)">análisis estático pasivo</b>: dependencias, grafo, calidad, SEO, imágenes y un informe. API NestJS + Prisma/PostgreSQL, web React y un analizador en Python.</p>
-  </div>
-</section>
-
 <section data-who="al" class="slide" aria-label="El problema">
   <div class="split">
     <div>
-      <div class="eyebrow r">03 · El problema</div>
+      <div class="eyebrow r">01 · El problema</div>
       <h2 class="r" style="--i:1">Un agente sin contexto <span class="red">quema tokens</span> redescubriendo el proyecto.</h2>
       <p class="lead r" style="--i:2">Con planes gratuitos, cada sesión que relee el repositorio entero, rehace decisiones o alucina una convención es una sesión que no avanza el producto.</p>
     </div>
@@ -582,45 +546,10 @@ html.calm .hito,html.calm .tl-line i{opacity:1!important;transform:none!importan
   </div>
 </section>
 
-<section data-who="al" class="slide" aria-label="Principio">
-  <div class="eyebrow r">04 · La idea central</div>
-  <h1 class="r" style="--i:1;font-size:clamp(44px,5.6vw,88px)">La documentación<br/><span class="grad">es el contexto.</span></h1>
-  <p class="lead r" style="--i:2">No escribimos documentación para el final del proyecto: la escribimos para que cualquier agente — o compañero — arranque una tarea leyendo poco y acertando a la primera. Cada documento responde a una pregunta concreta y se referencia, no se copia.</p>
-  <div class="cards c3">
-    <div class="card r" style="--i:3"><span class="k">Memoria externa</span><p>Lo que se decide una vez queda escrito (ADR). El agente no lo vuelve a deducir.</p></div>
-    <div class="card r" style="--i:4"><span class="k">Fuente única</span><p>Cada regla vive en un solo sitio y el resto enlaza. Cambiar una regla no deja copias desfasadas.</p></div>
-    <div class="card r" style="--i:5"><span class="k">Carga bajo demanda</span><p>El agente lee el índice siempre y el detalle solo cuando su tarea lo necesita.</p></div>
-  </div>
-</section>
-
-<section data-who="jo" class="slide" aria-label="Arquitectura del sistema">
-  <div class="eyebrow r">05 · Arquitectura del sistema</div>
-  <h2 class="r" style="--i:1">Qué construimos: <span class="red">cuatro piezas</span> y un contrato.</h2>
-  <div class="arch">
-    <div class="anode r" style="--i:2"><span class="k">Web</span><h3>React + Vite</h3>
-      <ul><li>Rutas en <code>App.tsx</code>, pantallas en <code>pages/</code></li><li>Grafo con Cytoscape (fcose / dagre)</li><li>Gráficos con Apache ECharts</li></ul></div>
-    <div class="conn r" style="--i:3"><span>HTTPS · /api/v1</span><i></i></div>
-    <div class="anode r" style="--i:4"><span class="k">API</span><h3>NestJS</h3>
-      <ul><li>Un módulo por dominio: auth, projects, uploads, analyses, admin…</li><li>Controlador → servicio → repositorio, DTO estrictos</li><li>Nunca ejecuta Python</li></ul></div>
-    <div class="conn r" style="--i:5"><span>Prisma</span><i></i></div>
-    <div class="anode r" style="--i:6"><span class="k">Datos</span><h3>PostgreSQL</h3>
-      <ul><li>Aislamiento por propietario en cada repositorio</li><li><b>Cola durable</b>: filas QUEUED (ADR-003)</li><li>1 trabajo activo por usuario, índice parcial</li></ul></div>
-    <div class="conn r" style="--i:7"><span>lease 45 s</span><i></i></div>
-    <div class="anode hot r" style="--i:8"><span class="k">Motor</span><h3>Worker + Python</h3>
-      <ul><li>ZIP: 250 MiB · 10 000 entradas · ratio 100:1</li><li>Tree-sitter JS/JSX/TS/TSX, SEO, calidad</li><li>Timeout 120 s · 1 GiB · 3 intentos</li></ul></div>
-  </div>
-  <div class="cards c4" style="margin-top:clamp(18px,2.6vh,30px)">
-    <div class="card r" style="--i:9"><span class="k">Contrato</span><p><b>result-v1</b> validado en Python y en la API: un resultado alterado no se guarda.</p></div>
-    <div class="card r" style="--i:10"><span class="k">Análisis pasivo</span><p>Nunca se instala ni ejecuta el contenido del ZIP subido.</p></div>
-    <div class="card r" style="--i:11"><span class="k">Sesiones · ADR-001</span><p>JWT corto, refresh rotatorio hasheado y revocación persistente.</p></div>
-    <div class="card r" style="--i:12"><span class="k">Despliegue</span><p>Imágenes ARM64 en Oracle desde <code>develop</code>, reutilizando la evidencia de la PR.</p></div>
-  </div>
-</section>
-
-<section data-who="jo" class="slide" aria-label="Capas de documentación">
+<section data-who="al" class="slide" aria-label="Capas de documentación">
   <div class="split">
     <div>
-      <div class="eyebrow r">06 · Arquitectura documental</div>
+      <div class="eyebrow r">02 · Arquitectura documental</div>
       <h2 class="r" style="--i:1">Contexto por capas: de lo que <span class="red">siempre</span> se carga a lo que se pide.</h2>
       <p class="lead r" style="--i:2">La capa superior es pequeña y se inyecta en cada sesión. Las inferiores son más grandes, pero solo entran cuando la tarea las referencia. Así el coste fijo por sesión es mínimo.</p>
     </div>
@@ -635,58 +564,8 @@ html.calm .hito,html.calm .tl-line i{opacity:1!important;transform:none!importan
   </div>
 </section>
 
-<section data-who="jo" class="slide" aria-label="Por qué es correcta">
-  <div class="eyebrow r">07 · Por qué funciona</div>
-  <h2 class="r" style="--i:1">Una documentación pensada para ser <span class="red">ejecutada</span>, no solo leída.</h2>
-  <div class="cards c3">
-    <div class="card r" style="--i:2"><span class="k">Trazabilidad</span><h3>SP-xx → issue → rama → PR</h3><p>Cada historia del backlog tiene su tarea en <span class="mono">todo/</span>, su issue y su rama <span class="mono">feature/&lt;issue&gt;-…</span>. Nada se trabaja sin ID.</p></div>
-    <div class="card r" style="--i:3"><span class="k">Límites cuantificados</span><h3>Números, no adjetivos</h3><p>Extracción 250 MiB, 10 000 entradas, profundidad 20, ratio 100:1, timeout 120 s, 1 GiB por worker. Un agente no puede “interpretarlos”.</p></div>
-    <div class="card r" style="--i:4"><span class="k">Decisiones cerradas</span><h3>7 ADR</h3><p>Sesiones con JWT corto y refresh rotatorio, colas, SEO estático, Google Auth… Se citan, no se debaten de nuevo.</p></div>
-    <div class="card r" style="--i:5"><span class="k">Prompts como contrato</span><h3>17 prompts de módulo</h3><p>No generan código: acotan alcance, obligan a leer el código existente, exigen tests y dicen cuándo parar.</p></div>
-    <div class="card r" style="--i:6"><span class="k">Definition of Done</span><h3>Comandos verificables</h3><p><span class="mono">format:check · check · test · build</span>. El agente informa qué ejecutó y con qué resultado.</p></div>
-    <div class="card r" style="--i:7"><span class="k">Honestidad</span><h3>No inventar trabajo</h3><p>Prohibido presentar lo pendiente como hecho, inventar tiempos o números de issue. El tablero refleja la realidad.</p></div>
-  </div>
-</section>
-
-<section data-who="jo" class="slide" aria-label="Prompt engineering">
-  <div class="split" style="grid-template-columns:.9fr 1.1fr">
-    <div>
-      <div class="eyebrow r">08 · Prompt engineering</div>
-      <h2 class="r" style="--i:1">Un prompt es un <span class="red">contrato de trabajo</span>, no una petición.</h2>
-      <p class="lead r" style="--i:2">Ejemplo real: <span class="mono">prompts/02-zip-seguro.md</span>, que guio la subida y extracción de ZIP. Cada sección elimina una pregunta que el agente, si no, resolvería explorando o inventando.</p>
-      <ul class="checks" style="margin-top:20px">
-        <li class="r" style="--i:3"><span><b>Historias y dependencias</b>: SP-10…13, depende de SP-02.</span></li>
-        <li class="r" style="--i:4"><span><b>Qué leer</b>: cinco rutas concretas, no “el proyecto”.</span></li>
-        <li class="r" style="--i:5"><span><b>Contrato</b>: endpoint, respuesta y códigos de error cerrados.</span></li>
-        <li class="r" style="--i:6"><span><b>Criterios de parada</b>: cuándo detenerse y preguntar.</span></li>
-        <li class="r" style="--i:7"><span><b>Entregable</b>: incluso el mensaje de commit.</span></li>
-      </ul>
-    </div>
-    <div class="term r" style="--i:3"><pre><span class="c"># 02 — Subida y extracción segura de ZIP</span>
-<span class="k">Historias:</span> SP-10, SP-11, SP-12, SP-13
-<span class="k">Depende de:</span> SP-02
-<span class="k">Prompt base:</span> prompts/00-contexto.md <span class="c">(obligatorio)</span>
-
-<span class="c">## Contexto específico · Lee:</span>
-- apps/api/src/modules/projects/
-- docs/ANALYSIS_ENGINE.md <span class="c">(límites y pipeline)</span>
-
-<span class="c">## Contrato</span>
-<span class="g">POST</span> /api/v1/projects/:projectId/uploads
-<span class="k">201</span> { id, projectId, status: <span class="s">"RECEIVED"</span>, bytes, sha256 }
-<span class="k">400 401 404 413 415</span>
-
-<span class="c">## Criterios de parada · Detente y pregunta si:</span>
-- Necesitas una dependencia nativa para descomprimir.
-- Una prueba de seguridad exige cambiar el contrato.
-
-<span class="c">## Entregable</span>
-<span class="s">feat(api): subida y extracción segura de ZIP</span></pre></div>
-  </div>
-</section>
-
-<section data-who="jo" class="slide" aria-label="Flujo de trabajo">
-  <div class="eyebrow r">09 · Flujo de trabajo completo</div>
+<section data-who="al" class="slide" aria-label="Flujo de trabajo">
+  <div class="eyebrow r">03 · Flujo de trabajo completo</div>
   <h2 class="r" style="--i:1" >De la issue a <span class="red">main</span>, sin atajos.</h2>
   <div class="pipe">
     <div class="line"><i></i></div>
@@ -705,93 +584,100 @@ html.calm .hito,html.calm .tl-line i{opacity:1!important;transform:none!importan
   </div>
 </section>
 
-<section data-who="jo" class="slide" aria-label="Método en comandos">
-  <div class="eyebrow r">10 · El método SPICENODE</div>
-  <h2 class="r" style="--i:1">Lo que hicimos a mano, <span class="red">en nueve comandos</span>.</h2>
-  <p class="lead r" style="--i:2">Cada práctica del proyecto tiene hoy su comando en el mod. A la derecha, la evidencia real de que la usamos.</p>
-  <div class="mgrid"><div class="mcmd r" style="--i:2"><code>/sp-inicio</code><b>Examen y documentación por capas</b><span>26/10: docs, backlog y prompts antes de programar · 28 commits</span></div><div class="mcmd r" style="--i:3"><code>/sp-tarea</code><b>Una historia, su contexto justo</b><span>#164 con 10,8 k tokens de contexto inicial</span></div><div class="mcmd r" style="--i:4"><code>/sp-buscar</code><b>spice-explorador: ruta:línea</b><span>Límites del ZIP en 3 rutas, 0 archivos volcados</span></div><div class="mcmd r" style="--i:5"><code>/sp-revisar</code><b>Severidades y veredicto</b><span>#119: 3 defectos reales encontrados y corregidos</span></div><div class="mcmd r" style="--i:6"><code>/sp-pr</code><b>spice-git con plantilla fija</b><span>PR #207 · nunca push directo a main</span></div><div class="mcmd r" style="--i:7"><code>/sp-registro</code><b>Constancia verificada</b><span>93 sesiones registradas en AI_LOG</span></div><div class="mcmd r" style="--i:8"><code>/sp-relevo</code><b>Cerrar antes del límite</b><span>SP-75 en dos entregas</span></div><div class="mcmd r" style="--i:9"><code>/sp-retomar</code><b>Continuar sin redescubrir</b><span>#66 retomado tras un cierre accidental</span></div><div class="mcmd r" style="--i:10"><code>/sp-breve</code><b>Respuestas cavernícola</b><span>Informes cortos y con plantilla</span></div></div>
+<section data-who="al" class="slide" aria-label="Agentes de ejemplo I">
+  <div class="eyebrow r">04 · agentes-spicenode · planificar y construir</div>
+  <h2 class="r" style="--i:1">Un equipo de <span class="red">subagentes</span>, cada uno con un caso real.</h2>
+  <div class="cards c3" style="margin-top:28px">
+    <div class="card agent r" style="--i:2"><div class="hd"><div class="av" style="background:var(--brand)">SP</div><h3>spice</h3></div>
+      <p>Lee la issue y su SP-xx, decide qué capas cargar y reparte. No edita código.</p>
+      <div class="ex"><span class="q">&gt; /sp-tarea #83 · SEO estático</span>
+        <div class="a">Carga los prompts 00, 04, 05, 08 y 10. Registra la ampliación en PLAN_MAPPING y ADR-004 <b>antes</b> de implementar. Reparte: motor Python 0.4.0 → contrato TS/API → vista de resultados.</div></div>
+      <div class="tags"><span>primary</span><span class="n">edit: deny</span><span>AI_LOG · 28/10 · #83</span></div></div>
+    <div class="card agent r" style="--i:3"><div class="hd"><div class="av" style="background:var(--blue)">EX</div><h3>spice-explorador</h3></div>
+      <p>Localiza código y devuelve rutas con línea, nunca archivos completos.</p>
+      <div class="ex"><span class="q">&gt; /sp-buscar límites del ZIP</span>
+        <div class="a"><code>zip_worker.py:22-26</code> MAX_BYTES · MAX_ENTRIES · MAX_DEPTH · MAX_RATIO<br/><code>zip_worker.py:84</code> extract()<br/><code>uploads.service.ts:17-44</code> límite multipart<br/><b>3 rutas · 0 archivos volcados</b></div></div>
+      <div class="tags"><span>subagent</span><span class="y">read</span><span>modelo pequeño</span></div></div>
+    <div class="card agent r" style="--i:4"><div class="hd"><div class="av" style="background:var(--teal)">IM</div><h3>spice-implementador</h3></div>
+      <p>Aplica el prompt del módulo con ciclo test → código → test dentro del alcance.</p>
+      <div class="ex"><span class="q">&gt; /sp-tarea #164 · prompts 13, 14 y 02</span>
+        <div class="a">Cambio de rol con transacción, revocación de sesiones y auditoría; el arrastre reutiliza el flujo ZIP existente. Sin migraciones. <b>npm test 153 ✓ · Playwright 44/44</b></div></div>
+      <div class="tags"><span>subagent</span><span class="y">edit</span><span>AI_LOG · 05/11 · #164</span></div></div>
+  </div>
+  <p class="caption r" style="--i:5">Casos reales de docs/AI_LOG.md. Junto a cada uno, el comando del método que hoy lo hace en un paso.</p>
 </section>
 
-<section data-who="jo" class="slide" aria-label="Verificación automática">
-  <div class="eyebrow r">11 · Verificación automática</div>
-  <h2 class="r" style="--i:1">El agente propone. <span class="red">La CI decide.</span></h2>
-  <div class="lanes">
-    <div class="lane r" style="--i:2"><span class="k">Job 1 · estático</span><h3>Quality</h3>
-      <ul class="jobs"><li style="--j:1"><code>npm run format:check</code></li><li style="--j:2"><code>npm run check</code> · tipos y lint</li><li style="--j:3"><code>test:regression:check</code></li><li style="--j:4"><code>npm run build</code></li><li style="--j:5">Comprobación de documentación</li></ul></div>
-    <div class="lane r" style="--i:3"><span class="k">Job 2 · integración</span><h3>API + motor</h3>
-      <ul class="jobs"><li style="--j:3"><code>npm test</code> con PostgreSQL temporal y migraciones</li><li style="--j:4"><code>npm run test:deploy</code></li><li style="--j:5"><code>npm run test:python</code> · pytest del analizador</li></ul></div>
-    <div class="lane r" style="--i:4"><span class="k">Job 3 · navegador</span><h3>Playwright</h3>
-      <ul class="jobs"><li style="--j:5">Escritorio y móvil</li><li style="--j:6">2 shards por proyecto en paralelo</li><li style="--j:7">Evidencia de fallo subida como artefacto</li></ul></div>
-  </div>
-  <div class="gate r" style="--i:6">
-    <div class="g-step"><b>Gate</b><span>todos los jobs en verde</span></div><i></i>
-    <div class="g-step"><b>Branch policy</b><span>feature → develop → premain → main</span></div><i></i>
-    <div class="g-step"><b>Deploy develop</b><span>Oracle ARM64 · caché de imágenes</span></div><i></i>
-    <div class="g-step hot"><b>Revisión humana</b><span>revisor ≠ autor</span></div>
-  </div>
-  <p class="caption r" style="--i:7">.github/workflows/quality.yml · branch-policy.yml · deploy-develop.yml — lo determinista no gasta ni un token del modelo.</p>
-</section>
-
-<section data-who="jo" class="slide" aria-label="Ahorro de tokens">
-  <div class="eyebrow r">12 · Estrategia de tokens</div>
-  <h2 class="r" style="--i:1">Ocho reglas para gastar tokens <span class="red">solo donde aportan</span>.</h2>
-  <div class="cards c4">
-    <div class="card r" style="--i:2"><span class="k">01 · contexto-por-capas</span><h3>Contexto por capas</h3><p>Índice corto siempre; detalle bajo demanda.</p></div>
-    <div class="card r" style="--i:3"><span class="k">02 · /sp-tarea</span><h3>Una issue, una sesión</h3><p>Sesiones cortas que no arrastran historial ajeno.</p></div>
-    <div class="card r" style="--i:4"><span class="k">03 · spice-*</span><h3>Subagentes especializados</h3><p>Cada uno carga solo su prompt y sus permisos.</p></div>
-    <div class="card r" style="--i:5"><span class="k">04 · model: por agente</span><h3>Modelo según tarea</h3><p>Barato para explorar y Git; potente solo para diseñar.</p></div>
-    <div class="card r" style="--i:6"><span class="k">05 · /sp-buscar</span><h3>Referenciar, no pegar</h3><p>Rutas y líneas en lugar de volcar archivos enteros.</p></div>
-    <div class="card r" style="--i:7"><span class="k">06 · cavernicola</span><h3>Salidas con plantilla</h3><p>Informes fijos y breves: nada de prosa libre.</p></div>
-    <div class="card r" style="--i:8"><span class="k">07 · CI</span><h3>CI como juez</h3><p>Lint, tipos y tests los decide una máquina, no el LLM.</p></div>
-    <div class="card r" style="--i:9"><span class="k">08 · /sp-registro</span><h3>Memoria en el repo</h3><p>AI_LOG y ADR evitan re-explicar lo ya resuelto.</p></div>
-  </div>
-</section>
-
-<section data-who="jo" class="slide" aria-label="Presupuesto de una sesión real">
-  <div class="split" style="grid-template-columns:.95fr 1.05fr">
+<section data-who="al" class="slide" aria-label="Contexto e implementaciones">
+  <div class="split" style="grid-template-columns:.56fr 1.44fr;align-items:center">
     <div>
-      <div class="eyebrow r">13 · Dónde se va el presupuesto</div>
-      <h2 class="r" style="--i:1">Sesión real <span class="red">#164</span>: roles y arrastre de ZIP.</h2>
-      <p class="lead r" style="--i:2">Este fue el prompt de arranque. El agente no exploró el repositorio: leyó solo las capas que la tarea necesitaba.</p>
-      <div class="term r" style="--i:3;margin-top:22px"><pre><span class="c"># contexto fijo (siempre)</span>
-AGENTS.md · ARCHITECTURE.md · GIT_WORKFLOW.md
-<span class="c"># prompt establecido para #164</span>
-[prompts/00-contexto.md]
-[prompts/13-auth-cuentas.md]
-[prompts/14-api-proyectos.md]
-[prompts/02-zip-seguro.md]
-<span class="k">Issue</span> #164 · rama <span class="s">feature/roles-y-zip-arrastrable</span>
-<span class="k">Primero</span> repite historia y criterios de aceptación.</pre></div>
+      <div class="eyebrow r">05 · Más contexto</div>
+      <h2 class="r" style="--i:1;font-size:clamp(32px,3.3vw,64px)">Cada sesión dejaba <span class="red">más contexto</span>.</h2>
+      <p class="lead r" style="--i:2">Cada barra es todo el contexto escrito que tenían los agentes ese día. Crece con cada entrega, y con él la batería de pruebas que deja cada implementación.</p>
+      <div class="legend two r" style="--i:3">
+        <div><i style="background:var(--amber)"></i><b><span data-n="67">0</span>k → <span data-n="253">0</span>k</b><span>tokens de contexto real en el repositorio</span></div>
+        <div><i style="background:var(--ib)"></i><b><span data-n="14">0</span> → <span data-n="153">0</span></b><span>pruebas de API en cada entrega</span></div>
+      </div>
     </div>
-    <div>
-      <div class="bars">
-        <div class="bar a r" style="--i:2"><div class="t"><span>Repositorio completo (código + docs)</span><b>≈ 680 k</b></div><div class="track"><i style="--w:100%;--i:1"></i></div></div>
-        <div class="bar a r" style="--i:3"><div class="t"><span>Solo la documentación (docs, todo, prompts)</span><b>≈ 252 k</b></div><div class="track"><i style="--w:37%;--i:2"></i></div></div>
-        <div class="bar b r" style="--i:4"><div class="t"><span>Contexto por capas de la sesión #164</span><b>≈ 10,8 k</b></div><div class="track"><i style="--w:2.2%;--i:3"></i></div></div>
-      </div>
-      <div class="row r" style="--i:5;margin-top:22px;gap:8px">
-        <span class="pill">AGENTS.md 0,9 k</span><span class="pill">ARCHITECTURE + GIT_WORKFLOW 4,6 k</span>
-        <span class="pill">00 · 1,5 k</span><span class="pill">13 · 1,4 k</span><span class="pill">14 · 1,1 k</span><span class="pill">02 · 1,3 k</span>
-      </div>
-      <div class="usage r" style="--i:6">
-        <div class="uh"><span class="k">Consumo real · Codex · 05/11 · 95 min</span></div>
-        <div class="ug">
-          <div><b><span data-n="23">0</span>×</b><span>menos contexto inicial que toda la documentación</span></div>
-          <div><b><span data-n="29">0</span>,5 M</b><span>tokens procesados en 173 peticiones</span></div>
-          <div class="hot"><b><span data-n="97">0</span> %</b><span>servido desde caché: el contexto por capas no cambia entre turnos</span></div>
-          <div><b><span data-n="149">0</span> k</b><span>tokens de salida (42 k de razonamiento)</span></div>
-          <div><b>+<span data-n="70">0</span> pts</b><span>del límite de 5 h (22 + 48 en dos ventanas)</span></div>
-          <div><b><span data-n="12">0</span> %</b><span>del límite semanal del plan (16 → 28 %) · <em>153 tests ✓</em></span></div>
-        </div>
-        <div class="ubar"><i style="--w:97%"></i><span>caché 28,7 M</span><em>nuevo 0,66 M · salida 0,15 M</em></div>
-      </div>
-      <p class="caption r" style="--i:7">Contexto: caracteres ÷ 4 sobre los archivos del repo. Consumo: registro local de la sesión de Codex que preparó la PR #165 (límites de 5 h y semanal informados por Codex).</p>
-    </div>
+    <div class="lwrap r" style="--i:2"><svg class="xchart" viewBox="0 0 1000 400" role="img" aria-label="Contexto documentado por día y tipo, y pruebas de API por entrega">
+  <g class="grid"><line x1="50" x2="950" y1="366.0" y2="366.0"/><text x="42" y="371.0" text-anchor="end">0k</text><line x1="50" x2="950" y1="283.0" y2="283.0"/><text x="42" y="288.0" text-anchor="end">70k</text><line x1="50" x2="950" y1="200.0" y2="200.0"/><text x="42" y="205.0" text-anchor="end">140k</text><line x1="50" x2="950" y1="117.0" y2="117.0"/><text x="42" y="122.0" text-anchor="end">210k</text><line x1="50" x2="950" y1="34.0" y2="34.0"/><text x="42" y="39.0" text-anchor="end">280k</text><text class="rt" x="958" y="371.0">0</text><text class="rt" x="958" y="276.1">50</text><text class="rt" x="958" y="181.3">100</text><text class="rt" x="958" y="86.4">150</text><text x="64.1" y="392" text-anchor="middle">26/10</text><text x="204.7" y="392" text-anchor="middle">31/10</text><text x="345.3" y="392" text-anchor="middle">05/11</text><text x="485.9" y="392" text-anchor="middle">10/11</text><text x="626.6" y="392" text-anchor="middle">15/11</text><text x="767.2" y="392" text-anchor="middle">20/11</text><text x="907.8" y="392" text-anchor="middle">25/11</text></g>
+  <g class="sb" style="--k:0"><title>26/10: ≈67k tokens · Documentación técnica 30k · ADR 0k · AI_LOG 0k · Prompts 22k · todo/ y backlog 14k · Agentes 1k</title><rect x="53.9" y="330.4" width="20.2" height="35.6" fill="#f0b03a"/><rect x="53.9" y="304.3" width="20.2" height="26.1" fill="#5b93ea"/><rect x="53.9" y="287.7" width="20.2" height="16.6" fill="#78716c"/><rect x="53.9" y="286.6" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:0" class="bt" x="64.1" y="280.6" text-anchor="middle">67</text><g class="sb" style="--k:1"><title>27/10: ≈105k tokens · Documentación técnica 60k · ADR 1k · AI_LOG 5k · Prompts 22k · todo/ y backlog 16k · Agentes 1k</title><rect x="82.1" y="294.9" width="20.2" height="71.1" fill="#f0b03a"/><rect x="82.1" y="293.7" width="20.2" height="1.2" fill="#e5394f"/><rect x="82.1" y="287.7" width="20.2" height="5.9" fill="#9b82f0"/><rect x="82.1" y="261.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="82.1" y="242.7" width="20.2" height="19.0" fill="#78716c"/><rect x="82.1" y="241.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:1" class="bt" x="92.2" y="235.5" text-anchor="middle">105</text><g class="sb" style="--k:2"><title>28/10: ≈122k tokens · Documentación técnica 72k · ADR 2k · AI_LOG 8k · Prompts 22k · todo/ y backlog 17k · Agentes 1k</title><rect x="110.2" y="280.6" width="20.2" height="85.4" fill="#f0b03a"/><rect x="110.2" y="278.3" width="20.2" height="2.4" fill="#e5394f"/><rect x="110.2" y="268.8" width="20.2" height="9.5" fill="#9b82f0"/><rect x="110.2" y="242.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="110.2" y="222.5" width="20.2" height="20.2" fill="#78716c"/><rect x="110.2" y="221.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:3"><title>29/10: ≈121k tokens · Documentación técnica 71k · ADR 2k · AI_LOG 8k · Prompts 22k · todo/ y backlog 17k · Agentes 1k</title><rect x="138.3" y="281.8" width="20.2" height="84.2" fill="#f0b03a"/><rect x="138.3" y="279.4" width="20.2" height="2.4" fill="#e5394f"/><rect x="138.3" y="270.0" width="20.2" height="9.5" fill="#9b82f0"/><rect x="138.3" y="243.9" width="20.2" height="26.1" fill="#5b93ea"/><rect x="138.3" y="223.7" width="20.2" height="20.2" fill="#78716c"/><rect x="138.3" y="222.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:4"><title>30/10: ≈144k tokens · Documentación técnica 86k · ADR 4k · AI_LOG 12k · Prompts 22k · todo/ y backlog 19k · Agentes 1k</title><rect x="166.4" y="264.0" width="20.2" height="102.0" fill="#f0b03a"/><rect x="166.4" y="259.3" width="20.2" height="4.7" fill="#e5394f"/><rect x="166.4" y="245.1" width="20.2" height="14.2" fill="#9b82f0"/><rect x="166.4" y="219.0" width="20.2" height="26.1" fill="#5b93ea"/><rect x="166.4" y="196.4" width="20.2" height="22.5" fill="#78716c"/><rect x="166.4" y="195.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:4" class="bt" x="176.6" y="189.3" text-anchor="middle">144</text><g class="sb" style="--k:5"><title>31/10: ≈144k tokens · Documentación técnica 86k · ADR 4k · AI_LOG 12k · Prompts 22k · todo/ y backlog 19k · Agentes 1k</title><rect x="194.6" y="264.0" width="20.2" height="102.0" fill="#f0b03a"/><rect x="194.6" y="259.3" width="20.2" height="4.7" fill="#e5394f"/><rect x="194.6" y="245.1" width="20.2" height="14.2" fill="#9b82f0"/><rect x="194.6" y="219.0" width="20.2" height="26.1" fill="#5b93ea"/><rect x="194.6" y="196.4" width="20.2" height="22.5" fill="#78716c"/><rect x="194.6" y="195.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:6"><title>01/11: ≈144k tokens · Documentación técnica 86k · ADR 4k · AI_LOG 12k · Prompts 22k · todo/ y backlog 19k · Agentes 1k</title><rect x="222.7" y="264.0" width="20.2" height="102.0" fill="#f0b03a"/><rect x="222.7" y="259.3" width="20.2" height="4.7" fill="#e5394f"/><rect x="222.7" y="245.1" width="20.2" height="14.2" fill="#9b82f0"/><rect x="222.7" y="219.0" width="20.2" height="26.1" fill="#5b93ea"/><rect x="222.7" y="196.4" width="20.2" height="22.5" fill="#78716c"/><rect x="222.7" y="195.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:7"><title>02/11: ≈172k tokens · Documentación técnica 102k · ADR 5k · AI_LOG 15k · Prompts 22k · todo/ y backlog 27k · Agentes 1k</title><rect x="250.8" y="245.1" width="20.2" height="120.9" fill="#f0b03a"/><rect x="250.8" y="239.1" width="20.2" height="5.9" fill="#e5394f"/><rect x="250.8" y="221.3" width="20.2" height="17.8" fill="#9b82f0"/><rect x="250.8" y="195.3" width="20.2" height="26.1" fill="#5b93ea"/><rect x="250.8" y="163.2" width="20.2" height="32.0" fill="#78716c"/><rect x="250.8" y="162.1" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:7" class="bt" x="260.9" y="156.1" text-anchor="middle">172</text><g class="sb" style="--k:8"><title>03/11: ≈177k tokens · Documentación técnica 105k · ADR 5k · AI_LOG 17k · Prompts 22k · todo/ y backlog 27k · Agentes 1k</title><rect x="278.9" y="241.5" width="20.2" height="124.5" fill="#f0b03a"/><rect x="278.9" y="235.6" width="20.2" height="5.9" fill="#e5394f"/><rect x="278.9" y="215.4" width="20.2" height="20.2" fill="#9b82f0"/><rect x="278.9" y="189.3" width="20.2" height="26.1" fill="#5b93ea"/><rect x="278.9" y="157.3" width="20.2" height="32.0" fill="#78716c"/><rect x="278.9" y="156.1" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:9"><title>04/11: ≈199k tokens · Documentación técnica 115k · ADR 5k · AI_LOG 25k · Prompts 22k · todo/ y backlog 31k · Agentes 1k</title><rect x="307.1" y="229.6" width="20.2" height="136.4" fill="#f0b03a"/><rect x="307.1" y="223.7" width="20.2" height="5.9" fill="#e5394f"/><rect x="307.1" y="194.1" width="20.2" height="29.6" fill="#9b82f0"/><rect x="307.1" y="168.0" width="20.2" height="26.1" fill="#5b93ea"/><rect x="307.1" y="131.2" width="20.2" height="36.8" fill="#78716c"/><rect x="307.1" y="130.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:10"><title>05/11: ≈214k tokens · Documentación técnica 124k · ADR 5k · AI_LOG 30k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="335.2" y="219.0" width="20.2" height="147.0" fill="#f0b03a"/><rect x="335.2" y="213.0" width="20.2" height="5.9" fill="#e5394f"/><rect x="335.2" y="177.5" width="20.2" height="35.6" fill="#9b82f0"/><rect x="335.2" y="151.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="335.2" y="113.4" width="20.2" height="37.9" fill="#78716c"/><rect x="335.2" y="112.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:11"><title>06/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="363.3" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="363.3" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="363.3" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="363.3" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="363.3" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="363.3" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:11" class="bt" x="373.4" y="87.3" text-anchor="middle">230</text><g class="sb" style="--k:12"><title>07/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="391.4" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="391.4" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="391.4" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="391.4" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="391.4" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="391.4" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:13"><title>08/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="419.6" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="419.6" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="419.6" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="419.6" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="419.6" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="419.6" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:14"><title>09/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="447.7" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="447.7" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="447.7" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="447.7" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="447.7" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="447.7" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:15"><title>10/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="475.8" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="475.8" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="475.8" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="475.8" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="475.8" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="475.8" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:16"><title>11/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="503.9" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="503.9" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="503.9" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="503.9" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="503.9" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="503.9" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:17"><title>12/11: ≈235k tokens · Documentación técnica 138k · ADR 5k · AI_LOG 37k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="532.1" y="202.4" width="20.2" height="163.6" fill="#f0b03a"/><rect x="532.1" y="196.4" width="20.2" height="5.9" fill="#e5394f"/><rect x="532.1" y="152.6" width="20.2" height="43.9" fill="#9b82f0"/><rect x="532.1" y="126.5" width="20.2" height="26.1" fill="#5b93ea"/><rect x="532.1" y="88.5" width="20.2" height="37.9" fill="#78716c"/><rect x="532.1" y="87.4" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:18"><title>13/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="560.2" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="560.2" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="560.2" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="560.2" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="560.2" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="560.2" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:19"><title>14/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="588.3" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="588.3" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="588.3" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="588.3" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="588.3" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="588.3" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:20"><title>15/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="616.4" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="616.4" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="616.4" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="616.4" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="616.4" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="616.4" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:21"><title>16/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="644.6" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="644.6" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="644.6" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="644.6" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="644.6" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="644.6" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:22"><title>17/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="672.7" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="672.7" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="672.7" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="672.7" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="672.7" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="672.7" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:23"><title>18/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="700.8" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="700.8" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="700.8" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="700.8" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="700.8" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="700.8" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:24"><title>19/11: ≈245k tokens · Documentación técnica 143k · ADR 5k · AI_LOG 41k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="728.9" y="196.4" width="20.2" height="169.6" fill="#f0b03a"/><rect x="728.9" y="190.5" width="20.2" height="5.9" fill="#e5394f"/><rect x="728.9" y="141.9" width="20.2" height="48.6" fill="#9b82f0"/><rect x="728.9" y="115.8" width="20.2" height="26.1" fill="#5b93ea"/><rect x="728.9" y="76.7" width="20.2" height="39.1" fill="#78716c"/><rect x="728.9" y="75.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:25"><title>20/11: ≈245k tokens · Documentación técnica 143k · ADR 5k · AI_LOG 41k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="757.1" y="196.4" width="20.2" height="169.6" fill="#f0b03a"/><rect x="757.1" y="190.5" width="20.2" height="5.9" fill="#e5394f"/><rect x="757.1" y="141.9" width="20.2" height="48.6" fill="#9b82f0"/><rect x="757.1" y="115.8" width="20.2" height="26.1" fill="#5b93ea"/><rect x="757.1" y="76.7" width="20.2" height="39.1" fill="#78716c"/><rect x="757.1" y="75.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:26"><title>21/11: ≈245k tokens · Documentación técnica 143k · ADR 5k · AI_LOG 41k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="785.2" y="196.4" width="20.2" height="169.6" fill="#f0b03a"/><rect x="785.2" y="190.5" width="20.2" height="5.9" fill="#e5394f"/><rect x="785.2" y="141.9" width="20.2" height="48.6" fill="#9b82f0"/><rect x="785.2" y="115.8" width="20.2" height="26.1" fill="#5b93ea"/><rect x="785.2" y="76.7" width="20.2" height="39.1" fill="#78716c"/><rect x="785.2" y="75.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:27"><title>22/11: ≈245k tokens · Documentación técnica 143k · ADR 5k · AI_LOG 41k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="813.3" y="196.4" width="20.2" height="169.6" fill="#f0b03a"/><rect x="813.3" y="190.5" width="20.2" height="5.9" fill="#e5394f"/><rect x="813.3" y="141.9" width="20.2" height="48.6" fill="#9b82f0"/><rect x="813.3" y="115.8" width="20.2" height="26.1" fill="#5b93ea"/><rect x="813.3" y="76.7" width="20.2" height="39.1" fill="#78716c"/><rect x="813.3" y="75.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:28"><title>23/11: ≈251k tokens · Documentación técnica 147k · ADR 5k · AI_LOG 43k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="841.4" y="191.7" width="20.2" height="174.3" fill="#f0b03a"/><rect x="841.4" y="185.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="841.4" y="134.8" width="20.2" height="51.0" fill="#9b82f0"/><rect x="841.4" y="108.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="841.4" y="69.6" width="20.2" height="39.1" fill="#78716c"/><rect x="841.4" y="68.4" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:29"><title>24/11: ≈251k tokens · Documentación técnica 147k · ADR 5k · AI_LOG 43k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="869.6" y="191.7" width="20.2" height="174.3" fill="#f0b03a"/><rect x="869.6" y="185.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="869.6" y="134.8" width="20.2" height="51.0" fill="#9b82f0"/><rect x="869.6" y="108.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="869.6" y="69.6" width="20.2" height="39.1" fill="#78716c"/><rect x="869.6" y="68.4" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:30"><title>25/11: ≈251k tokens · Documentación técnica 147k · ADR 5k · AI_LOG 43k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="897.7" y="191.7" width="20.2" height="174.3" fill="#f0b03a"/><rect x="897.7" y="185.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="897.7" y="134.8" width="20.2" height="51.0" fill="#9b82f0"/><rect x="897.7" y="108.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="897.7" y="69.6" width="20.2" height="39.1" fill="#78716c"/><rect x="897.7" y="68.4" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:31"><title>26/11: ≈253k tokens · Documentación técnica 148k · ADR 5k · AI_LOG 44k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="925.8" y="190.5" width="20.2" height="175.5" fill="#f0b03a"/><rect x="925.8" y="184.6" width="20.2" height="5.9" fill="#e5394f"/><rect x="925.8" y="132.4" width="20.2" height="52.2" fill="#9b82f0"/><rect x="925.8" y="106.3" width="20.2" height="26.1" fill="#5b93ea"/><rect x="925.8" y="67.2" width="20.2" height="39.1" fill="#78716c"/><rect x="925.8" y="66.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:31" class="bt" x="935.9" y="60.0" text-anchor="middle">253</text>
+  <path class="tl" d="M92.2,339.4 L120.3,227.5 L289.1,155.4 L317.2,134.5 L345.3,75.7 L935.9,75.7" pathLength="1"/><g class="td" style="--k:0"><circle cx="92.2" cy="339.4" r="6"/><text x="104.2" y="345.4" text-anchor="start">14 <tspan>SP-75</tspan></text></g><g class="td" style="--k:1"><circle cx="120.3" cy="227.5" r="6"/><text x="130.3" y="215.5" text-anchor="start">73 <tspan>#81</tspan></text></g><g class="td" style="--k:2"><circle cx="289.1" cy="155.4" r="6"/><text x="279.1" y="175.4" text-anchor="end">111 <tspan>#107</tspan></text></g><g class="td" style="--k:3"><circle cx="317.2" cy="134.5" r="6"/><text x="327.2" y="122.5" text-anchor="start">122 <tspan>#116</tspan></text></g><g class="td" style="--k:4"><circle cx="345.3" cy="75.7" r="6"/><text x="335.3" y="95.7" text-anchor="end">153 <tspan>#164</tspan></text></g>
+</svg><div class="clegend"><span><i style="background:#f0b03a"></i>Documentación técnica</span><span><i style="background:#e5394f"></i>ADR</span><span><i style="background:#9b82f0"></i>AI_LOG</span><span><i style="background:#5b93ea"></i>Prompts</span><span><i style="background:#78716c"></i>todo/ y backlog</span><span><i style="background:#2bc0aa"></i>Agentes</span><span><i class="tli"></i>Pruebas de API (eje derecho)</span></div>
+      <p class="caption">Contexto: docs/, prompts/, todo/ y agentes en Git al final de cada día, ≈ caracteres ÷ 4. Pruebas: npm test registrado en AI_LOG.</p></div>
   </div>
+</section>
+
+<section data-who="al" class="slide" aria-label="Resultados">
+  <div class="eyebrow r">06 · Resultados</div>
+  <h2 class="r" style="--i:1">Un mes de trabajo, <span class="red">medido en el repositorio</span>.</h2>
+  <div class="stats">
+    <div class="stat r" style="--i:2"><div class="v"><span data-n="381">0</span></div><div class="l">commits en el repositorio principal</div></div>
+    <div class="stat r" style="--i:3"><div class="v"><span data-n="200">0</span><small>+</small></div><div class="l">issues y pull requests trazadas</div></div>
+    <div class="stat r" style="--i:4"><div class="v"><span data-n="75">0</span></div><div class="l">documentos en <span class="mono">docs/</span>, 7 de ellos ADR</div></div>
+    <div class="stat r" style="--i:5"><div class="v"><span data-n="93">0</span></div><div class="l">sesiones asistidas registradas en AI_LOG</div></div>
+  </div>
+  <div class="cards c3" style="margin-top:14px">
+    <div class="card r" style="--i:6"><span class="k">Producto</span><p>Cuentas con sesiones revocables, proyectos, subida ZIP, análisis, grafo, resultados, informe y panel de administración.</p></div>
+    <div class="card r" style="--i:7"><span class="k">Proceso</span><p>17 prompts de módulo, 2 agentes de repositorio y 4 workflows de CI y despliegue.</p></div>
+    <div class="card r" style="--i:8"><span class="k">Equipo</span><p>Tres personas con áreas propias que trabajan en paralelo sin pisarse gracias a la misma documentación.</p></div>
+  </div>
+</section>
+
+<section data-who="jo" class="slide" aria-label="El repositorio">
+<div class="eyebrow r">07 · agentes-spicenode</div>
+<h2 class="r" style="--i:1">De trucos en local a <span class="red">un repositorio instalable</span>.</h2>
+<p class="lead r" style="--i:2">Lo que hacíamos a mano está ahora en un repo. Se escribe una vez y un script genera cada versión.</p>
+<div class="arch" style="grid-template-columns:1fr auto 1fr auto 1fr">
+<div class="anode hot r" style="--i:3"><span class="k">Fuente única</span><h3><code>opencode/</code></h3><ul><li>Agentes, comandos y skills en Markdown</li><li>Se edita solo aquí</li></ul></div>
+<div class="conn r" style="--i:4"><span>script</span><i></i></div>
+<div class="anode r" style="--i:5"><span class="k">Generador</span><h3><code>generar-versiones.py</code></h3><ul><li>Adapta formato y nombres</li><li>Regenera <code>claude/</code> y <code>codex/</code></li></ul></div>
+<div class="conn r" style="--i:6"><span>instalar</span><i></i></div>
+<div class="anode r" style="--i:7"><span class="k">Tu equipo</span><h3>OpenCode · Claude Code · Codex</h3><ul><li>Un instalador detecta lo que tienes</li><li>Todos leen el mismo <code>AGENTS.md</code></li></ul></div>
+</div>
+</section>
+
+<section data-who="jo" class="slide" aria-label="Cómo funciona el método">
+<div class="eyebrow r">08 · Cómo funciona</div>
+<h2 class="r" style="--i:1">De un comando a un cambio <span class="red">comprobado</span>.</h2><div class="pipe" style="grid-template-columns:repeat(5,1fr)"><div class="line"><i></i></div><div class="step r" style="--i:1"><div class="n">01</div><h3>Pides</h3><span class="cmd">/sp-tarea SP-04</span><p>Con la especificación ya aprobada.</p></div><div class="step r" style="--i:2"><div class="n">02</div><h3>Carga contexto</h3><span class="cmd">AGENTS.md + capas</span><p>La historia y el prompt de su módulo, no todo el repo.</p></div><div class="step r" style="--i:3"><div class="n">03</div><h3>Trabaja</h3><span class="cmd">subagentes</span><p>Explorar e implementar con ciclo de pruebas.</p></div><div class="step r" style="--i:4"><div class="n">04</div><h3>Comprueba</h3><span class="cmd">spice-revisor</span><p>Revisa el diff y da veredicto.</p></div><div class="step r" style="--i:5"><div class="n">05</div><h3>Deja constancia</h3><span class="cmd">AI_LOG · RELEVO</span><p>Otra sesión o persona puede continuar.</p></div></div><table class="tb r" style="--i:3"><thead><tr><th>Modo</th><th>Lee</th><th>Subagentes</th><th>Revisa y registra</th><th>Para qué</th></tr></thead><tbody><tr><td>/sp-tarea (completo)</td><td>Capas del método</td><td>Sí</td><td>Sí</td><td>Historias grandes o de riesgo</td></tr><tr><td>/sp-rapida (ligero)</td><td>Sección de la historia</td><td>No</td><td>No</td><td>Cambios de un lado, sencillos</td></tr></tbody></table>
+</section>
+
+<section data-who="jo" class="slide" aria-label="Ventajas y desventajas">
+<div class="eyebrow r">09 · Balance</div>
+<h2 class="r" style="--i:1">Lo que <span class="red">ganas</span> y en qué inviertes.</h2><div class="cards c2"><div class="card r" style="--i:3"><span class="k" style="color:var(--ok)">Ventajas</span><ul class="checks" style="margin-top:6px"><li><span><b>Contexto compartido</b>: el equipo y las tres herramientas leen el mismo AGENTS.md</span></li><li><span><b>Relevo</b>: el trabajo a medias queda escrito</span></li><li><span><b>Control</b>: revisión con veredicto y bloqueo de comandos Git peligrosos según la herramienta</span></li><li><span><b>Trazabilidad</b>: historia, especificación y registro en el repo</span></li></ul></div><div class="card r" style="--i:4"><span class="k" style="color:var(--amber)">La inversión</span><ul class="checks" style="margin-top:6px"><li><span><b>Tokens</b>: el modo ligero usa 1,9× y el completo 8,0× respecto a no usar método</span></li><li><span><b>Tiempo en el completo</b>: la revisión y los subagentes lo alargan; el ligero lo evita</span></li><li><span><b>Preparación</b>: el examen y la revisión se hacen una vez y sirven a todo el equipo</span></li><li><span><b>Disciplina</b>: son instrucciones: la persona revisa que se cumplan</span></li></ul></div></div><p class="caption r" style="--i:6">Cifra medida en una historia pequeña de backend. Las ventajas son de diseño del método; la prueba no las midió.</p>
+</section>
+
+<section data-who="jo" class="slide" aria-label="Comandos">
+<div class="eyebrow r">10 · El método</div>
+<h2 class="r" style="--i:1">Once comandos, <span class="red">un flujo</span>.</h2><div class="mgrid"><div class="mcmd r" style="--i:2"><code>/sp-inicio</code><b>Examen del proyecto</b><span>Genera la documentación por capas</span></div><div class="mcmd r" style="--i:3"><code>/sp-spec</code><b>Especificación (SDD)</b><span>Se aprueba antes de programar</span></div><div class="mcmd r" style="--i:4"><code>/sp-tarea</code><b>Historia completa</b><span>Con subagentes y revisión</span></div><div class="mcmd r" style="--i:5"><code>/sp-rapida</code><b>Tarea sencilla</b><span>Sin subagentes ni extras</span></div><div class="mcmd r" style="--i:6"><code>/sp-buscar</code><b>Localizar código</b><span>ruta:línea, sin volcar archivos</span></div><div class="mcmd r" style="--i:7"><code>/sp-revisar</code><b>Revisión del diff</b><span>BLOCKER · MAJOR · MINOR · NIT</span></div><div class="mcmd r" style="--i:8"><code>/sp-pr</code><b>Rama, commits y PR</b><span>Pide permiso antes del push</span></div><div class="mcmd r" style="--i:9"><code>/sp-registro</code><b>AI_LOG</b><span>Solo datos verificados</span></div><div class="mcmd r" style="--i:10"><code>/sp-relevo · /sp-retomar</code><b>No quedarse tirado</b><span>Se guarda y se continúa</span></div><div class="mcmd r" style="--i:11"><code>/sp-breve</code><b>Modo cavernícola</b><span>Respuestas mínimas</span></div></div><p class="caption r" style="--i:13">En Codex se escriben con $: $sp-tarea, $sp-rapida…</p>
+</section>
+
+<section data-who="jo" class="slide" aria-label="SDD">
+<div class="eyebrow r">11 · SDD completo</div>
+<h2 class="r" style="--i:1">Primero se entiende y se acuerda. <span class="red">Después se desarrolla.</span></h2><div class="pipe"><div class="line"><i></i></div><div class="step r" style="--i:1"><div class="n">01</div><h3>Análisis</h3><span class="cmd">/sp-inicio</span><p>Examen por bloques del proyecto.</p></div><div class="step r" style="--i:2"><div class="n">02</div><h3>Estandarización</h3><span class="cmd">INFORME.md</span><p>Requisitos RF y RNF verificables.</p></div><div class="step r" style="--i:3"><div class="n">03</div><h3>Especificación completa</h3><span class="cmd">specs/SP-xx.md</span><p>Se escribe siempre, al acabar el examen.</p></div><div class="step r" style="--i:4"><div class="n">04</div><h3>Revisión humana</h3><span class="cmd">¿se implementa?</span><p>Revisas todo y decides: sí, corregir o no.</p></div><div class="step r" style="--i:5"><div class="n">05</div><h3>Desarrollo agéntico</h3><span class="cmd">/sp-tarea</span><p>Los agentes implementan lo aprobado.</p></div><div class="step r" style="--i:6"><div class="n">06</div><h3>Verificación</h3><span class="cmd">spice-revisor</span><p>Criterio a criterio.</p></div></div><div class="leccion r" style="--i:8"><span class="k">La puerta</span><p>La <b>revisión humana</b> va justo antes de desarrollar: corregir un requisito cuesta una frase; corregirlo en código, una sesión.</p></div>
 </section>
 
 <section data-who="jo" class="slide" aria-label="Fragmentación del trabajo">
-  <div class="eyebrow r">14 · Fragmentación del trabajo</div>
+  <div class="eyebrow r">12 · Fragmentación del trabajo</div>
   <h2 class="r" style="--i:1">Nunca quedarse <span class="red">tirados</span> a mitad de tarea.</h2>
   <p class="lead r" style="--i:2">Con planes gratuitos el límite llega siempre. Por eso el trabajo se parte en fragmentos que caben en lo que queda, y el agente vigila su presupuesto: antes de agotarse, cierra y deja el relevo escrito.</p>
   <div class="fuel r" style="--i:3">
@@ -814,7 +700,7 @@ AGENTS.md · ARCHITECTURE.md · GIT_WORKFLOW.md
 <section data-who="jo" class="slide" aria-label="Configuración">
   <div class="split" style="grid-template-columns:.85fr 1.15fr">
     <div>
-      <div class="eyebrow r">15 · Configuración</div>
+      <div class="eyebrow r">13 · Configuración</div>
       <h2 class="r" style="--i:1">Permisos y modelo <span class="red">por agente</span>, en un solo archivo.</h2>
       <p class="lead r" style="--i:2">Cada agente es un Markdown con su modelo, pasos y permisos; cada comando, una plantilla que inyecta solo el resumen que necesita. Menos contexto y menos riesgo.</p>
     </div>
@@ -839,80 +725,62 @@ Resumen del diff:
   </div>
 </section>
 
-<section data-who="ib" class="slide" aria-label="Herramientas">
-  <div class="split">
-    <div>
-      <div class="eyebrow r">16 · Reparto de herramientas</div>
-      <h2 class="r" style="--i:1">Cada herramienta hace <span class="red">lo que mejor</span> se le da.</h2>
-      <ul class="checks">
-        <li class="r" style="--i:2"><span><b>OpenCode</b> — orquestación local: instrucciones del repo, subagentes con permisos, modelos intercambiables.</span></li>
-        <li class="r" style="--i:3"><span><b>Codex (gratuito)</b> — tareas acotadas y autocontenidas: implementar una historia, revisar un diff, escribir tests.</span></li>
-        <li class="r" style="--i:4"><span><b>GitHub</b> — Projects como tablero, Issues con plantillas, Actions como juez determinista, CODEOWNERS y agentes en <span class="mono">.github/agents</span>.</span></li>
-        <li class="r" style="--i:5"><span><b>Personas</b> — deciden alcance, revisan y autorizan publicar. El agente nunca aprueba su propio trabajo.</span></li>
-      </ul>
-    </div>
-    <div class="orbit r" style="--i:3" aria-hidden="true">
-      <div class="ring"></div><div class="ring r2"></div>
-      <div class="core">Documentación<br/>común</div>
-      <div class="spin">
-        <div class="node" style="left:50%;top:0">OpenCode<small>orquesta</small></div>
-        <div class="node" style="left:100%;top:50%">Codex<small>implementa</small></div>
-        <div class="node" style="left:50%;top:100%">GitHub<small>verifica</small></div>
-        <div class="node" style="left:0;top:50%">Equipo<small>decide</small></div>
-      </div>
-    </div>
-  </div>
+<section data-who="jo" class="slide" aria-label="Con y sin método">
+<div class="eyebrow r">14 · Comparación</div>
+<h2 class="r" style="--i:1">Qué cambia al <span class="red">usar el repositorio</span>.</h2><table class="tb r" style="--i:3"><thead><tr><th></th><th>Sin método</th><th>Completo</th><th>Ligero</th></tr></thead><tbody><tr><td>Contexto</td><td>El agente explora</td><td>Capas: AGENTS.md y la tarea</td><td>Solo la sección de la historia</td></tr><tr><td>Subagentes</td><td>No</td><td>Explorar, revisar, registrar</td><td>Ninguno</td></tr><tr><td>Revisión del diff</td><td>No</td><td>Sí, con veredicto</td><td>No (queda pendiente)</td></tr><tr><td>Registro en el repo</td><td>No</td><td>AI_LOG y relevo</td><td>No</td></tr><tr><td>Cuándo usarlo</td><td>Pruebas rápidas</td><td>Historias grandes o de riesgo</td><td>Cambios de una sola capa</td></tr></tbody></table>
 </section>
 
-<section data-who="ib" class="slide" aria-label="Agentes de ejemplo I">
-  <div class="eyebrow r">17 · agentes-spicenode · planificar y construir</div>
-  <h2 class="r" style="--i:1">Un equipo de <span class="red">subagentes</span>, cada uno con un caso real.</h2>
-  <div class="cards c3" style="margin-top:28px">
-    <div class="card agent r" style="--i:2"><div class="hd"><div class="av" style="background:var(--brand)">SP</div><h3>spice</h3></div>
-      <p>Lee la issue y su SP-xx, decide qué capas cargar y reparte. No edita código.</p>
-      <div class="ex"><span class="q">&gt; /sp-tarea #83 · SEO estático</span>
-        <div class="a">Carga los prompts 00, 04, 05, 08 y 10. Registra la ampliación en PLAN_MAPPING y ADR-004 <b>antes</b> de implementar. Reparte: motor Python 0.4.0 → contrato TS/API → vista de resultados.</div></div>
-      <div class="tags"><span>primary</span><span class="n">edit: deny</span><span>AI_LOG · 28/10 · #83</span></div></div>
-    <div class="card agent r" style="--i:3"><div class="hd"><div class="av" style="background:var(--blue)">EX</div><h3>spice-explorador</h3></div>
-      <p>Localiza código y devuelve rutas con línea, nunca archivos completos.</p>
-      <div class="ex"><span class="q">&gt; /sp-buscar límites del ZIP</span>
-        <div class="a"><code>zip_worker.py:22-26</code> MAX_BYTES · MAX_ENTRIES · MAX_DEPTH · MAX_RATIO<br/><code>zip_worker.py:84</code> extract()<br/><code>uploads.service.ts:17-44</code> límite multipart<br/><b>3 rutas · 0 archivos volcados</b></div></div>
-      <div class="tags"><span>subagent</span><span class="y">read</span><span>modelo pequeño</span></div></div>
-    <div class="card agent r" style="--i:4"><div class="hd"><div class="av" style="background:var(--teal)">IM</div><h3>spice-implementador</h3></div>
-      <p>Aplica el prompt del módulo con ciclo test → código → test dentro del alcance.</p>
-      <div class="ex"><span class="q">&gt; /sp-tarea #164 · prompts 13, 14 y 02</span>
-        <div class="a">Cambio de rol con transacción, revocación de sesiones y auditoría; el arrastre reutiliza el flujo ZIP existente. Sin migraciones. <b>npm test 153 ✓ · Playwright 44/44</b></div></div>
-      <div class="tags"><span>subagent</span><span class="y">edit</span><span>AI_LOG · 05/11 · #164</span></div></div>
-  </div>
-  <p class="caption r" style="--i:5">Casos reales de docs/AI_LOG.md. Junto a cada uno, el comando del método que hoy lo hace en un paso.</p>
+<section data-who="jo" class="slide" aria-label="Compatibilidad">
+<div class="eyebrow r">15 · Compatibilidad</div>
+<h2 class="r" style="--i:1">Un método, <span class="red">tres herramientas</span>.</h2><table class="tb r" style="--i:3"><thead><tr><th>Pieza</th><th>OpenCode</th><th>Claude Code</th><th>Codex</th></tr></thead><tbody><tr><td>Comandos</td><td>/sp-…</td><td>/sp-…</td><td>$sp-…</td></tr><tr><td>Subagentes</td><td>7 agentes</td><td>5 + estilo de salida</td><td>5 (.toml) + reglas en AGENTS.md</td></tr><tr><td>Skills del método</td><td>4</td><td>4</td><td>4</td></tr><tr><td>Aspecto</td><td>Tema y marca en el pie</td><td>Barra de estado</td><td>—</td></tr><tr><td>Sistemas</td><td>Windows · Linux · macOS</td><td>Windows · Linux · macOS</td><td>Windows · Linux · macOS</td></tr></tbody></table>
 </section>
 
-<section data-who="ib" class="slide" aria-label="Agentes de ejemplo II">
-  <div class="eyebrow r">18 · agentes-spicenode · revisar y cerrar</div>
-  <h2 class="r" style="--i:1">Revisar, publicar y <span class="red">dejar constancia</span>.</h2>
-  <div class="cards c3" style="margin-top:28px">
-    <div class="card agent r" style="--i:2"><div class="hd"><div class="av" style="background:var(--amber);color:#1b1819">RV</div><h3>spice-revisor</h3></div>
-      <p>Revisa con BLOCKER/MAJOR/MINOR/NIT y concluye READY o CHANGES_REQUESTED.</p>
-      <div class="ex"><span class="q">&gt; /sp-revisar login y admin, 320–1440 px</span>
-        <div class="a"><b>MAJOR</b> tablas de métricas con 24 px de scroll horizontal a 320 px<br/><b>MAJOR</b> <code>:focus-visible</code> anulado por especificidad<br/><b>MINOR</b> enlaces de 16 px de alto (mín. 24 px)<br/>→ 3 regresiones añadidas · 94/94 ✓</div></div>
-      <div class="tags"><span>subagent</span><span class="n">edit: deny</span><span>AI_LOG · 13/11 · #119</span></div></div>
-    <div class="card agent r" style="--i:3"><div class="hd"><div class="av" style="background:var(--violet)">GM</div><h3>spice-git</h3></div>
-      <p>Ramas, commits y PR según GIT_WORKFLOW. Sin force push ni reset --hard.</p>
-      <div class="ex"><span class="q">&gt; /sp-pr #205</span>
-        <div class="a">Commit <code>docs(repo): añadir cuenta de prueba al acceso de evaluación</code><br/>PR <b>#207</b> → develop con plantilla fija: Change · Validation · Risks or pending<br/>format:check ✓</div></div>
-      <div class="tags"><span>subagent</span><span class="n">push -f: deny</span><span>PR #207</span></div></div>
-    <div class="card agent r" style="--i:4"><div class="hd"><div class="av" style="background:#78716c">CR</div><h3>spice-cronista</h3></div>
-      <p>Escribe la entrada de AI_LOG y el resumen del tablero solo con datos verificados.</p>
-      <div class="ex"><span class="q">&gt; /sp-registro #81</span>
-        <div class="a">Prompts 00 y 10 · format:check, check, build ✓<br/>npm test 73/73 · test:python 110/110 · e2e 98/98<br/><b>Revisión de Rotver pendiente</b> — no se da por aceptado.</div></div>
-      <div class="tags"><span>subagent</span><span class="y">edit docs/</span><span>AI_LOG · 28/10 · #81</span></div></div>
-  </div>
+<section data-who="ib" class="slide" aria-label="Cómo lo medimos">
+<div class="eyebrow r">16 · La prueba</div>
+<h2 class="r" style="--i:1">Misma historia, mismo modelo, <span class="red">tres formas de pedirlo</span>.</h2>
+<p class="lead r" style="--i:2">TaskFlow, historia SP-04 (API de tareas, solo backend), partiendo siempre de una copia limpia.</p><div class="cards c3"><div class="card r" style="--i:3"><span class="k">Modelo</span><h3>Codex plan gratuito</h3><p>gpt-6-luna, esfuerzo medio, mismo equipo.</p></div><div class="card r" style="--i:4"><span class="k">Variantes</span><h3>Sin método · completo · ligero</h3><p>Sin método recibe los mismos criterios por escrito.</p></div><div class="card r" style="--i:5"><span class="k">Juez</span><h3>17 comprobaciones HTTP</h3><p>El mismo script para todas, que el agente no ve.</p></div></div>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Calidad y menos vueltas">
+<div class="eyebrow r">17 · Por qué usarlo</div>
+<h2 class="r" style="--i:1">Más <span class="red">calidad</span> y menos vueltas.</h2><div class="cards c2"><div class="card r" style="--i:3"><span class="k" style="color:var(--ok)">Calidad · medido</span><h3>Se nota en el código</h3><ul class="checks"><li><span>Arquitectura respetada: <b>3 de 3</b> pasadas frente a 0 de 3</span></li><li><span>ESLint limpio en React: <b>4 de 4</b> frente a 0 de 2</span></li><li><span>Deuda estimada media: <b>24 min</b> (completo) frente a 48</span></li></ul></div><div class="card r" style="--i:4"><span class="k" style="color:var(--amber)">Menos iteraciones · por diseño</span><h3>Se corrige antes de programar</h3><ul class="checks"><li><span>Requisitos <b>estandarizados</b>: menos ambigüedad al pedir</span></li><li><span><b>Revisión humana</b> antes de desarrollar: el malentendido se ve en el texto</span></li><li><span>El revisor comprueba <b>criterio a criterio</b></span></li></ul></div></div><p class="caption r" style="--i:5">Calidad: nuestras pruebas con SP-04 y SP-06, pocas pasadas. El ahorro de iteraciones es lo que busca el diseño SDD; todavía no lo hemos medido.</p>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Calidad">
+<div class="eyebrow r">18 · Lo que más importa</div>
+<h2 class="r" style="--i:1">Con el método, el código respeta <span class="red">vuestra arquitectura</span>.</h2><table class="tb r" style="--i:3"><thead><tr><th>Backend · 3 pasadas</th><th>Comprobaciones (de 17)</th><th>Capas del proyecto</th><th>Avisos de lint estricto</th></tr></thead><tbody><tr class="hot"><td>Método completo</td><td>17 · 17 · 17</td><td>3 de 3</td><td>0</td></tr><tr><td>Método ligero</td><td>17 · 16 · 16</td><td>3 de 3</td><td>0</td></tr><tr><td>Sin método</td><td>17 · 17 · 17</td><td>0 de 3</td><td>0 · 1 · 3</td></tr></tbody></table><p class="caption r" style="--i:5">Capas: lógica en services/ y SQL en repositories/. La regla está en la documentación del método, que la variante sin método no recibe.</p>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Frontend">
+<div class="eyebrow r">19 · Segunda prueba · React y TypeScript</div>
+<h2 class="r" style="--i:1">El tablero Kanban: el ligero, <span class="red">el más rápido</span> y con ESLint limpio.</h2><table class="tb r" style="--i:3"><thead><tr><th>Modo (2 pasadas)</th><th>Tokens</th><th>Tiempo</th><th>Build</th><th>ESLint</th><th>Motor SPICENODE: notas</th><th>Deuda estimada</th></tr></thead><tbody><tr><td>Sin método</td><td>179 k</td><td>145 s</td><td>2 de 2</td><td>0 de 2</td><td>A · A · A</td><td>54 y 42 min</td></tr><tr class="hot"><td>Ligero</td><td>296 k</td><td>131 s</td><td>2 de 2</td><td>2 de 2</td><td>A · A · A</td><td>42 y 40 min</td></tr><tr><td>Completo</td><td>1.395 k</td><td>242 s</td><td>2 de 2</td><td>2 de 2</td><td>A · A · A</td><td>10 y 37 min</td></tr></tbody></table><p class="caption r" style="--i:5">Historia SP-06. Notas de fiabilidad, seguridad y mantenibilidad. Los seis tableros cargan y muestran tareas; crear, editar y borrar no se probó a mano. Dos pasadas por modo: la diferencia de tiempo con «sin método» es pequeña.</p>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Motor SPICENODE">
+<div class="eyebrow r">20 · Analizado con nuestro motor</div>
+<h2 class="r" style="--i:1">Con método, <span class="red">menos deuda</span> de media.</h2><div class="split" style="grid-template-columns:1fr 1fr;margin-top:clamp(14px,2vh,26px);align-items:start"><div><h3 class="r" style="--i:3">Complejidad máxima (aviso por encima de 10)</h3><div class="bars"><div class="bar a r" style="--i:3"><div class="t"><span>Sin método 1</span><b>15</b></div><div class="track"><i style="--w:94%;--i:1"></i></div></div><div class="bar a r" style="--i:4"><div class="t"><span>Sin método 2</span><b>16</b></div><div class="track"><i style="--w:100%;--i:2"></i></div></div><div class="bar b r" style="--i:5"><div class="t"><span>Ligero 1</span><b>13</b></div><div class="track"><i style="--w:81%;--i:3"></i></div></div><div class="bar b r" style="--i:6"><div class="t"><span>Ligero 2</span><b>13</b></div><div class="track"><i style="--w:81%;--i:4"></i></div></div><div class="bar b r" style="--i:7"><div class="t"><span>Completo 1</span><b>10</b></div><div class="track"><i style="--w:62%;--i:5"></i></div></div><div class="bar b r" style="--i:8"><div class="t"><span>Completo 2</span><b>16</b></div><div class="track"><i style="--w:100%;--i:6"></i></div></div></div></div><div><h3 class="r" style="--i:3">Deuda estimada</h3><div class="bars"><div class="bar a r" style="--i:3"><div class="t"><span>Sin método 1</span><b>54 min</b></div><div class="track"><i style="--w:100%;--i:1"></i></div></div><div class="bar a r" style="--i:4"><div class="t"><span>Sin método 2</span><b>42 min</b></div><div class="track"><i style="--w:78%;--i:2"></i></div></div><div class="bar b r" style="--i:5"><div class="t"><span>Ligero 1</span><b>42 min</b></div><div class="track"><i style="--w:78%;--i:3"></i></div></div><div class="bar b r" style="--i:6"><div class="t"><span>Ligero 2</span><b>40 min</b></div><div class="track"><i style="--w:74%;--i:4"></i></div></div><div class="bar b r" style="--i:7"><div class="t"><span>Completo 1</span><b>10 min</b></div><div class="track"><i style="--w:19%;--i:5"></i></div></div><div class="bar b r" style="--i:8"><div class="t"><span>Completo 2</span><b>37 min</b></div><div class="track"><i style="--w:69%;--i:6"></i></div></div></div></div></div><p class="caption r" style="--i:10">Motor Python de SPICENODE sobre los archivos que cambió cada pasada del tablero (SP-06). Las seis sacan A en fiabilidad, seguridad y mantenibilidad. Dos pasadas por modo: orientativo.</p>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Resultado">
+<div class="eyebrow r">21 · Tokens por tarea</div>
+<h2 class="r" style="--i:1">El modo ligero: método con <span class="red">77 % menos</span> tokens que el completo.</h2>
+<p class="lead r" style="--i:2">Para elegir con datos. Frente a no usar método: ligero 1,9×, completo 8,0×.</p><div class="bars"><div class="bar a r" style="--i:3"><div class="t"><span>Codex sin método</span><b>178 k</b></div><div class="track"><i style="--w:12.6%;--i:1"></i></div></div><div class="bar b r" style="--i:4"><div class="t"><span>Método completo</span><b>1.419 k</b></div><div class="track"><i style="--w:100.0%;--i:2"></i></div></div><div class="bar b r" style="--i:5"><div class="t"><span>Método ligero</span><b>331 k</b></div><div class="track"><i style="--w:23.3%;--i:3"></i></div></div></div><p class="caption r" style="--i:7">Media de las pasadas · entrada + salida, sumando subagentes. La entrada incluye la parte servida desde caché.</p>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Tabla de resultados">
+<div class="eyebrow r">22 · Todas las pasadas</div>
+<h2 class="r" style="--i:1">Todo medido y <span class="red">a la vista</span>.</h2><table class="tb r" style="--i:3"><thead><tr><th>Pasada</th><th>Entrada</th><th>En caché</th><th>Salida</th><th>Tiempo</th><th>Comprobaciones</th></tr></thead><tbody><tr><td>Codex sin método · 1</td><td>112 k</td><td>85 %</td><td>3,1 k</td><td>82 s</td><td>17/17</td></tr><tr><td>Codex sin método · 2</td><td>166 k</td><td>88 %</td><td>4,5 k</td><td>105 s</td><td>17/17</td></tr><tr><td>Codex sin método · 3</td><td>244 k</td><td>88 %</td><td>4,6 k</td><td>109 s</td><td>17/17 · lint falla</td></tr><tr><td>Método completo · 1</td><td>953 k</td><td>94 %</td><td>9,6 k</td><td>201 s</td><td>17/17</td></tr><tr><td>Método completo · 2</td><td>1.116 k</td><td>90 %</td><td>9,0 k</td><td>192 s</td><td>17/17</td></tr><tr><td>Método completo · 3</td><td>2.150 k</td><td>93 %</td><td>19,7 k</td><td>374 s</td><td>17/17</td></tr><tr><td>Método ligero · 1</td><td>417 k</td><td>93 %</td><td>5,2 k</td><td>141 s</td><td>17/17</td></tr><tr><td>Método ligero · 2</td><td>227 k</td><td>84 %</td><td>3,4 k</td><td>94 s</td><td>16/17</td></tr><tr><td>Método ligero · 3</td><td>334 k</td><td>83 %</td><td>5,2 k</td><td>146 s</td><td>16/17</td></tr></tbody></table>
+</section>
+
+<section data-who="ib" class="slide" aria-label="Qué aprendimos">
+<div class="eyebrow r">23 · Qué aprendimos</div>
+<h2 class="r" style="--i:1">Un modo del método <span class="red">para cada tarea</span>.</h2><div class="cards c3"><div class="card r" style="--i:3"><span class="k">Ligero</span><h3>Calidad con poco coste</h3><p>ESLint limpio y arquitectura respetada. Para cambios sencillos.</p></div><div class="card r" style="--i:4"><span class="k">Lo que aporta el completo</span><h3>Revisión y registro</h3><p>17/17 en las tres pasadas del backend, con revisión y registro. Para historias de riesgo.</p></div><div class="card r" style="--i:5"><span class="k">Límites de la prueba</span><h3>Dos historias pequeñas</h3><p>Pocas pasadas y un solo modelo: orientativo. El siguiente paso es un proyecto grande.</p></div></div><div class="leccion r" style="--i:7"><span class="k">Regla práctica</span><p>Cambio sencillo → <b>/sp-rapida</b>. Arquitectura, datos o permisos → <b>/sp-spec</b> y <b>/sp-tarea</b>. Un retoque trivial sin riesgo puede pedirse directo.</p></div>
 </section>
 
 <section data-who="ib" class="slide" aria-label="Instalación">
   <div class="split">
     <div>
-      <div class="eyebrow r">19 · Para el equipo</div>
+      <div class="eyebrow r">24 · Para el equipo</div>
       <h2 class="r" style="--i:1">Clonar, instalar y <span class="red">trabajar</span>.</h2>
       <ul class="checks">
         <li class="r" style="--i:2"><span><b>Tres herramientas, un instalador</b>: detecta OpenCode, Claude Code y Codex e instala el método en cada una.</span></li>
@@ -938,115 +806,10 @@ Resumen del diff:
   </div>
 </section>
 
-<section data-who="ib" class="slide" aria-label="Caso real TaskFlow">
-  <div class="eyebrow r">20 · Caso real con el mod</div>
-  <h2 class="r" style="--i:1;font-size:clamp(32px,3.6vw,72px)">TaskFlow: de cero a <span class="red">3 historias en 53 minutos</span>.</h2>
-  <p class="lead r" style="--i:2">Un Kanban local con FastAPI, SQLite y React, empezado con <span class="mono">/sp-inicio</span> el 1/12 con un modelo gratuito de OpenCode. Cada historia pasó por implementación, revisión READY, commit y registro.</p>
-  <div class="timeline r" style="--i:3"><div class="tl-line"><i></i></div><div class="hito " style="--k:0"><i></i><span class="hh">22:25</span><b>/sp-inicio</b><span class="hd">Examen del proyecto</span></div><div class="hito " style="--k:1"><i></i><span class="hh">22:38</span><b>docs</b><span class="hd">14 archivos · ~10,8 k tokens</span></div><div class="hito ok" style="--k:2"><i></i><span class="hh">22:47</span><b>SP-01</b><span class="hd">Base ejecutable · 4 correcciones</span></div><div class="hito ok" style="--k:3"><i></i><span class="hh">23:00</span><b>SP-02</b><span class="hd">Auth backend · 3 correcciones</span></div><div class="hito ok" style="--k:4"><i></i><span class="hh">23:15</span><b>SP-03</b><span class="hd">Login y sesión · 5 correcciones</span></div><div class="hito stop" style="--k:5"><i></i><span class="hh">23:18</span><b>límite</b><span class="hd">SP-04 a medias</span></div></div>
-  <div class="tstats">
-    <div class="stat r" style="--i:4"><div class="v"><span data-n="3">0</span><small>/8</small></div><div class="l">historias cerradas (3 de 7 imprescindibles)</div></div>
-    <div class="stat r" style="--i:5"><div class="v"><span data-n="1053">0</span></div><div class="l">líneas de código en 45 archivos · 10 commits</div></div>
-    <div class="stat r" style="--i:6"><div class="v"><span data-n="96">0</span><small>%</small></div><div class="l">de la entrada servida desde caché · 18,3 M tokens procesados · 1 sesión + 10 subagentes</div></div>
-    <div class="stat r" style="--i:7"><div class="v"><span data-n="0">0</span><small>€</small></div><div class="l">modelo gratuito de OpenCode</div></div>
-  </div>
-  <div class="leccion r" style="--i:8"><span class="k">Lo que nos enseñó el límite</span>
-    <p>Saltó a mitad de SP-04 y quedaron 7 archivos (281 líneas) sin commit, sin relevo escrito: la estimación no avisó a tiempo. La mejora es directa: escribir el relevo al <b>empezar</b> cada historia y actualizarlo en cada hito, para que un corte brusco nunca pille desprevenido.</p></div>
-  <p class="caption r" style="--i:9">Datos: git log de Proyecto-Scrum, docs/AI_LOG.md del proyecto y registro local de sesiones de OpenCode (1/12/2026).</p>
-</section>
-
-<section data-who="ib" class="slide" aria-label="Gobernanza">
-  <div class="eyebrow r">21 · Gobernanza</div>
-  <h2 class="r" style="--i:1">La IA acelera. <span class="red">Las personas deciden.</span></h2>
-  <div class="cards c4">
-    <div class="card r" style="--i:2"><span class="k">Ramas</span><h3>feature → develop → premain → main</h3><p>Nada se publica directamente en ramas protegidas.</p></div>
-    <div class="card r" style="--i:3"><span class="k">Revisión</span><h3>Revisor ≠ autor</h3><p>CI verde y merge no sustituyen una aceptación humana.</p></div>
-    <div class="card r" style="--i:4"><span class="k">Seguridad</span><h3>Análisis pasivo</h3><p>Nunca se ejecuta el contenido del ZIP. Sesiones según ADR-001.</p></div>
-    <div class="card r" style="--i:5"><span class="k">Transparencia</span><h3>Todo queda registrado</h3><p>AI_LOG, tablero con horas reales y PR etiquetadas.</p></div>
-  </div>
-</section>
-
-<section data-who="ib" class="slide" aria-label="Trazabilidad acumulada">
-  <div class="split" style="grid-template-columns:.62fr 1.38fr;align-items:center">
-    <div>
-      <div class="eyebrow r">22 · Trazabilidad en datos</div>
-      <h2 class="r" style="--i:1">Cada sesión deja <span class="red">una huella</span>.</h2>
-      <p class="lead r" style="--i:2">Las sesiones con IA registradas y las PR integradas crecen juntas: el trabajo agéntico no se queda en el chat, acaba revisado en el repositorio.</p>
-      <div class="legend r" style="--i:3">
-        <div><i style="background:var(--ib)"></i><b><span data-n="97">0</span></b> PR integradas</div>
-        <div><i style="background:var(--brand)"></i><b><span data-n="93">0</span></b> sesiones en AI_LOG</div>
-      </div>
-      <p class="caption r" style="--i:4">Acumulado por día, 26/10–26/11/2026. PR fusionadas según GitHub; sesiones con fecha en docs/AI_LOG.md.</p>
-    </div>
-    <div class="lwrap r" style="--i:2"><svg class="lchart" viewBox="0 0 1000 360" role="img" aria-label="PR integradas y sesiones de AI_LOG acumuladas">
-  <defs>
-    <linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2bc0aa" stop-opacity=".35"/><stop offset="1" stop-color="#2bc0aa" stop-opacity="0"/></linearGradient>
-    <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5394f" stop-opacity=".3"/><stop offset="1" stop-color="#e5394f" stop-opacity="0"/></linearGradient>
-  </defs>
-  <g class="grid"><line x1="40" x2="990" y1="330.0" y2="330.0"/><text x="32" y="334.0" text-anchor="end">0</text><line x1="40" x2="990" y1="251.5" y2="251.5"/><text x="32" y="255.5" text-anchor="end">25</text><line x1="40" x2="990" y1="173.0" y2="173.0"/><text x="32" y="177.0" text-anchor="end">50</text><line x1="40" x2="990" y1="94.5" y2="94.5"/><text x="32" y="98.5" text-anchor="end">75</text><line x1="40" x2="990" y1="16.0" y2="16.0"/><text x="32" y="20.0" text-anchor="end">100</text><text x="40.0" y="352" text-anchor="middle">26/10</text><text x="193.2" y="352" text-anchor="middle">31/10</text><text x="346.5" y="352" text-anchor="middle">05/11</text><text x="499.7" y="352" text-anchor="middle">10/11</text><text x="652.9" y="352" text-anchor="middle">15/11</text><text x="806.1" y="352" text-anchor="middle">20/11</text><text x="959.4" y="352" text-anchor="middle">25/11</text></g>
-  <path class="ar a1" d="M40.0,311.2 L70.6,264.1 L101.3,245.2 L131.9,232.7 L162.6,204.4 L193.2,204.4 L223.9,204.4 L254.5,185.6 L285.2,166.7 L315.8,132.2 L346.5,116.5 L377.1,94.5 L407.7,94.5 L438.4,94.5 L469.0,91.4 L499.7,91.4 L530.3,91.4 L561.0,85.1 L591.6,75.7 L622.3,75.7 L652.9,75.7 L683.5,75.7 L714.2,75.7 L744.8,75.7 L775.5,66.2 L806.1,66.2 L836.8,66.2 L867.4,66.2 L898.1,50.5 L928.7,41.1 L959.4,41.1 L990.0,25.4 L990.0,330.0 L40.0,330.0 Z" fill="url(#ga)"/><path class="ar a2" d="M40.0,330.0 L70.6,295.5 L101.3,270.3 L131.9,267.2 L162.6,226.4 L193.2,226.4 L223.9,226.4 L254.5,210.7 L285.2,201.3 L315.8,166.7 L346.5,132.2 L377.1,107.1 L407.7,107.1 L438.4,107.1 L469.0,103.9 L499.7,103.9 L530.3,103.9 L561.0,85.1 L591.6,75.7 L622.3,63.1 L652.9,63.1 L683.5,63.1 L714.2,63.1 L744.8,63.1 L775.5,53.7 L806.1,53.7 L836.8,53.7 L867.4,50.5 L898.1,44.3 L928.7,41.1 L959.4,41.1 L990.0,38.0 L990.0,330.0 L40.0,330.0 Z" fill="url(#gb)"/>
-  <path class="ln1" d="M40.0,311.2 L70.6,264.1 L101.3,245.2 L131.9,232.7 L162.6,204.4 L193.2,204.4 L223.9,204.4 L254.5,185.6 L285.2,166.7 L315.8,132.2 L346.5,116.5 L377.1,94.5 L407.7,94.5 L438.4,94.5 L469.0,91.4 L499.7,91.4 L530.3,91.4 L561.0,85.1 L591.6,75.7 L622.3,75.7 L652.9,75.7 L683.5,75.7 L714.2,75.7 L744.8,75.7 L775.5,66.2 L806.1,66.2 L836.8,66.2 L867.4,66.2 L898.1,50.5 L928.7,41.1 L959.4,41.1 L990.0,25.4" pathLength="1"/><path class="ln2" d="M40.0,330.0 L70.6,295.5 L101.3,270.3 L131.9,267.2 L162.6,226.4 L193.2,226.4 L223.9,226.4 L254.5,210.7 L285.2,201.3 L315.8,166.7 L346.5,132.2 L377.1,107.1 L407.7,107.1 L438.4,107.1 L469.0,103.9 L499.7,103.9 L530.3,103.9 L561.0,85.1 L591.6,75.7 L622.3,63.1 L652.9,63.1 L683.5,63.1 L714.2,63.1 L744.8,63.1 L775.5,53.7 L806.1,53.7 L836.8,53.7 L867.4,50.5 L898.1,44.3 L928.7,41.1 L959.4,41.1 L990.0,38.0" pathLength="1"/>
-  <circle class="pt p1" cx="40.0" cy="311.2" r="5" style="--k:0"><title>26/10: 6</title></circle><circle class="pt p1" cx="70.6" cy="264.1" r="5" style="--k:1"><title>27/10: 21</title></circle><circle class="pt p1" cx="101.3" cy="245.2" r="5" style="--k:2"><title>28/10: 27</title></circle><circle class="pt p1" cx="131.9" cy="232.7" r="5" style="--k:3"><title>29/10: 31</title></circle><circle class="pt p1" cx="162.6" cy="204.4" r="5" style="--k:4"><title>30/10: 40</title></circle><circle class="pt p1" cx="254.5" cy="185.6" r="5" style="--k:7"><title>02/11: 46</title></circle><circle class="pt p1" cx="285.2" cy="166.7" r="5" style="--k:8"><title>03/11: 52</title></circle><circle class="pt p1" cx="315.8" cy="132.2" r="5" style="--k:9"><title>04/11: 63</title></circle><circle class="pt p1" cx="346.5" cy="116.5" r="5" style="--k:10"><title>05/11: 68</title></circle><circle class="pt p1" cx="377.1" cy="94.5" r="5" style="--k:11"><title>06/11: 75</title></circle><circle class="pt p1" cx="469.0" cy="91.4" r="5" style="--k:14"><title>09/11: 76</title></circle><circle class="pt p1" cx="561.0" cy="85.1" r="5" style="--k:17"><title>12/11: 78</title></circle><circle class="pt p1" cx="591.6" cy="75.7" r="5" style="--k:18"><title>13/11: 81</title></circle><circle class="pt p1" cx="775.5" cy="66.2" r="5" style="--k:24"><title>19/11: 84</title></circle><circle class="pt p1" cx="898.1" cy="50.5" r="5" style="--k:28"><title>23/11: 89</title></circle><circle class="pt p1" cx="928.7" cy="41.1" r="5" style="--k:29"><title>24/11: 92</title></circle><circle class="pt p1" cx="990.0" cy="25.4" r="5" style="--k:31"><title>26/11: 97</title></circle><circle class="pt p2" cx="70.6" cy="295.5" r="5" style="--k:1"><title>27/10: 11</title></circle><circle class="pt p2" cx="101.3" cy="270.3" r="5" style="--k:2"><title>28/10: 19</title></circle><circle class="pt p2" cx="131.9" cy="267.2" r="5" style="--k:3"><title>29/10: 20</title></circle><circle class="pt p2" cx="162.6" cy="226.4" r="5" style="--k:4"><title>30/10: 33</title></circle><circle class="pt p2" cx="254.5" cy="210.7" r="5" style="--k:7"><title>02/11: 38</title></circle><circle class="pt p2" cx="285.2" cy="201.3" r="5" style="--k:8"><title>03/11: 41</title></circle><circle class="pt p2" cx="315.8" cy="166.7" r="5" style="--k:9"><title>04/11: 52</title></circle><circle class="pt p2" cx="346.5" cy="132.2" r="5" style="--k:10"><title>05/11: 63</title></circle><circle class="pt p2" cx="377.1" cy="107.1" r="5" style="--k:11"><title>06/11: 71</title></circle><circle class="pt p2" cx="469.0" cy="103.9" r="5" style="--k:14"><title>09/11: 72</title></circle><circle class="pt p2" cx="561.0" cy="85.1" r="5" style="--k:17"><title>12/11: 78</title></circle><circle class="pt p2" cx="591.6" cy="75.7" r="5" style="--k:18"><title>13/11: 81</title></circle><circle class="pt p2" cx="622.3" cy="63.1" r="5" style="--k:19"><title>14/11: 85</title></circle><circle class="pt p2" cx="775.5" cy="53.7" r="5" style="--k:24"><title>19/11: 88</title></circle><circle class="pt p2" cx="867.4" cy="50.5" r="5" style="--k:27"><title>22/11: 89</title></circle><circle class="pt p2" cx="898.1" cy="44.3" r="5" style="--k:28"><title>23/11: 91</title></circle><circle class="pt p2" cx="928.7" cy="41.1" r="5" style="--k:29"><title>24/11: 92</title></circle><circle class="pt p2" cx="990.0" cy="38.0" r="5" style="--k:31"><title>26/11: 93</title></circle>
-  <line class="scan" x1="0" x2="0" y1="16" y2="330.0"/>
-</svg></div>
-  </div>
-</section>
-
-<section data-who="ib" class="slide" aria-label="Contexto e implementaciones">
-  <div class="split" style="grid-template-columns:.56fr 1.44fr;align-items:center">
-    <div>
-      <div class="eyebrow r">23 · Más contexto</div>
-      <h2 class="r" style="--i:1;font-size:clamp(32px,3.3vw,64px)">Cada sesión dejaba <span class="red">más contexto</span>.</h2>
-      <p class="lead r" style="--i:2">Cada barra es todo el contexto escrito que tenían los agentes ese día. Crece con cada entrega, y con él la batería de pruebas que deja cada implementación.</p>
-      <div class="legend two r" style="--i:3">
-        <div><i style="background:var(--amber)"></i><b><span data-n="67">0</span>k → <span data-n="253">0</span>k</b><span>tokens de contexto real en el repositorio</span></div>
-        <div><i style="background:var(--ib)"></i><b><span data-n="14">0</span> → <span data-n="153">0</span></b><span>pruebas de API en cada entrega</span></div>
-      </div>
-    </div>
-    <div class="lwrap r" style="--i:2"><svg class="xchart" viewBox="0 0 1000 400" role="img" aria-label="Contexto documentado por día y tipo, y pruebas de API por entrega">
-  <g class="grid"><line x1="50" x2="950" y1="366.0" y2="366.0"/><text x="42" y="371.0" text-anchor="end">0k</text><line x1="50" x2="950" y1="283.0" y2="283.0"/><text x="42" y="288.0" text-anchor="end">70k</text><line x1="50" x2="950" y1="200.0" y2="200.0"/><text x="42" y="205.0" text-anchor="end">140k</text><line x1="50" x2="950" y1="117.0" y2="117.0"/><text x="42" y="122.0" text-anchor="end">210k</text><line x1="50" x2="950" y1="34.0" y2="34.0"/><text x="42" y="39.0" text-anchor="end">280k</text><text class="rt" x="958" y="371.0">0</text><text class="rt" x="958" y="276.1">50</text><text class="rt" x="958" y="181.3">100</text><text class="rt" x="958" y="86.4">150</text><text x="64.1" y="392" text-anchor="middle">26/10</text><text x="204.7" y="392" text-anchor="middle">31/10</text><text x="345.3" y="392" text-anchor="middle">05/11</text><text x="485.9" y="392" text-anchor="middle">10/11</text><text x="626.6" y="392" text-anchor="middle">15/11</text><text x="767.2" y="392" text-anchor="middle">20/11</text><text x="907.8" y="392" text-anchor="middle">25/11</text></g>
-  <g class="sb" style="--k:0"><title>26/10: ≈67k tokens · Documentación técnica 30k · ADR 0k · AI_LOG 0k · Prompts 22k · todo/ y backlog 14k · Agentes 1k</title><rect x="53.9" y="330.4" width="20.2" height="35.6" fill="#f0b03a"/><rect x="53.9" y="304.3" width="20.2" height="26.1" fill="#5b93ea"/><rect x="53.9" y="287.7" width="20.2" height="16.6" fill="#78716c"/><rect x="53.9" y="286.6" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:0" class="bt" x="64.1" y="280.6" text-anchor="middle">67</text><g class="sb" style="--k:1"><title>27/10: ≈105k tokens · Documentación técnica 60k · ADR 1k · AI_LOG 5k · Prompts 22k · todo/ y backlog 16k · Agentes 1k</title><rect x="82.1" y="294.9" width="20.2" height="71.1" fill="#f0b03a"/><rect x="82.1" y="293.7" width="20.2" height="1.2" fill="#e5394f"/><rect x="82.1" y="287.7" width="20.2" height="5.9" fill="#9b82f0"/><rect x="82.1" y="261.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="82.1" y="242.7" width="20.2" height="19.0" fill="#78716c"/><rect x="82.1" y="241.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:1" class="bt" x="92.2" y="235.5" text-anchor="middle">105</text><g class="sb" style="--k:2"><title>28/10: ≈122k tokens · Documentación técnica 72k · ADR 2k · AI_LOG 8k · Prompts 22k · todo/ y backlog 17k · Agentes 1k</title><rect x="110.2" y="280.6" width="20.2" height="85.4" fill="#f0b03a"/><rect x="110.2" y="278.3" width="20.2" height="2.4" fill="#e5394f"/><rect x="110.2" y="268.8" width="20.2" height="9.5" fill="#9b82f0"/><rect x="110.2" y="242.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="110.2" y="222.5" width="20.2" height="20.2" fill="#78716c"/><rect x="110.2" y="221.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:3"><title>29/10: ≈121k tokens · Documentación técnica 71k · ADR 2k · AI_LOG 8k · Prompts 22k · todo/ y backlog 17k · Agentes 1k</title><rect x="138.3" y="281.8" width="20.2" height="84.2" fill="#f0b03a"/><rect x="138.3" y="279.4" width="20.2" height="2.4" fill="#e5394f"/><rect x="138.3" y="270.0" width="20.2" height="9.5" fill="#9b82f0"/><rect x="138.3" y="243.9" width="20.2" height="26.1" fill="#5b93ea"/><rect x="138.3" y="223.7" width="20.2" height="20.2" fill="#78716c"/><rect x="138.3" y="222.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:4"><title>30/10: ≈144k tokens · Documentación técnica 86k · ADR 4k · AI_LOG 12k · Prompts 22k · todo/ y backlog 19k · Agentes 1k</title><rect x="166.4" y="264.0" width="20.2" height="102.0" fill="#f0b03a"/><rect x="166.4" y="259.3" width="20.2" height="4.7" fill="#e5394f"/><rect x="166.4" y="245.1" width="20.2" height="14.2" fill="#9b82f0"/><rect x="166.4" y="219.0" width="20.2" height="26.1" fill="#5b93ea"/><rect x="166.4" y="196.4" width="20.2" height="22.5" fill="#78716c"/><rect x="166.4" y="195.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:4" class="bt" x="176.6" y="189.3" text-anchor="middle">144</text><g class="sb" style="--k:5"><title>31/10: ≈144k tokens · Documentación técnica 86k · ADR 4k · AI_LOG 12k · Prompts 22k · todo/ y backlog 19k · Agentes 1k</title><rect x="194.6" y="264.0" width="20.2" height="102.0" fill="#f0b03a"/><rect x="194.6" y="259.3" width="20.2" height="4.7" fill="#e5394f"/><rect x="194.6" y="245.1" width="20.2" height="14.2" fill="#9b82f0"/><rect x="194.6" y="219.0" width="20.2" height="26.1" fill="#5b93ea"/><rect x="194.6" y="196.4" width="20.2" height="22.5" fill="#78716c"/><rect x="194.6" y="195.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:6"><title>01/11: ≈144k tokens · Documentación técnica 86k · ADR 4k · AI_LOG 12k · Prompts 22k · todo/ y backlog 19k · Agentes 1k</title><rect x="222.7" y="264.0" width="20.2" height="102.0" fill="#f0b03a"/><rect x="222.7" y="259.3" width="20.2" height="4.7" fill="#e5394f"/><rect x="222.7" y="245.1" width="20.2" height="14.2" fill="#9b82f0"/><rect x="222.7" y="219.0" width="20.2" height="26.1" fill="#5b93ea"/><rect x="222.7" y="196.4" width="20.2" height="22.5" fill="#78716c"/><rect x="222.7" y="195.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:7"><title>02/11: ≈172k tokens · Documentación técnica 102k · ADR 5k · AI_LOG 15k · Prompts 22k · todo/ y backlog 27k · Agentes 1k</title><rect x="250.8" y="245.1" width="20.2" height="120.9" fill="#f0b03a"/><rect x="250.8" y="239.1" width="20.2" height="5.9" fill="#e5394f"/><rect x="250.8" y="221.3" width="20.2" height="17.8" fill="#9b82f0"/><rect x="250.8" y="195.3" width="20.2" height="26.1" fill="#5b93ea"/><rect x="250.8" y="163.2" width="20.2" height="32.0" fill="#78716c"/><rect x="250.8" y="162.1" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:7" class="bt" x="260.9" y="156.1" text-anchor="middle">172</text><g class="sb" style="--k:8"><title>03/11: ≈177k tokens · Documentación técnica 105k · ADR 5k · AI_LOG 17k · Prompts 22k · todo/ y backlog 27k · Agentes 1k</title><rect x="278.9" y="241.5" width="20.2" height="124.5" fill="#f0b03a"/><rect x="278.9" y="235.6" width="20.2" height="5.9" fill="#e5394f"/><rect x="278.9" y="215.4" width="20.2" height="20.2" fill="#9b82f0"/><rect x="278.9" y="189.3" width="20.2" height="26.1" fill="#5b93ea"/><rect x="278.9" y="157.3" width="20.2" height="32.0" fill="#78716c"/><rect x="278.9" y="156.1" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:9"><title>04/11: ≈199k tokens · Documentación técnica 115k · ADR 5k · AI_LOG 25k · Prompts 22k · todo/ y backlog 31k · Agentes 1k</title><rect x="307.1" y="229.6" width="20.2" height="136.4" fill="#f0b03a"/><rect x="307.1" y="223.7" width="20.2" height="5.9" fill="#e5394f"/><rect x="307.1" y="194.1" width="20.2" height="29.6" fill="#9b82f0"/><rect x="307.1" y="168.0" width="20.2" height="26.1" fill="#5b93ea"/><rect x="307.1" y="131.2" width="20.2" height="36.8" fill="#78716c"/><rect x="307.1" y="130.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:10"><title>05/11: ≈214k tokens · Documentación técnica 124k · ADR 5k · AI_LOG 30k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="335.2" y="219.0" width="20.2" height="147.0" fill="#f0b03a"/><rect x="335.2" y="213.0" width="20.2" height="5.9" fill="#e5394f"/><rect x="335.2" y="177.5" width="20.2" height="35.6" fill="#9b82f0"/><rect x="335.2" y="151.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="335.2" y="113.4" width="20.2" height="37.9" fill="#78716c"/><rect x="335.2" y="112.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:11"><title>06/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="363.3" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="363.3" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="363.3" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="363.3" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="363.3" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="363.3" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:11" class="bt" x="373.4" y="87.3" text-anchor="middle">230</text><g class="sb" style="--k:12"><title>07/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="391.4" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="391.4" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="391.4" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="391.4" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="391.4" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="391.4" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:13"><title>08/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="419.6" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="419.6" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="419.6" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="419.6" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="419.6" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="419.6" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:14"><title>09/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="447.7" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="447.7" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="447.7" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="447.7" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="447.7" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="447.7" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:15"><title>10/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="475.8" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="475.8" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="475.8" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="475.8" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="475.8" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="475.8" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:16"><title>11/11: ≈230k tokens · Documentación técnica 136k · ADR 5k · AI_LOG 34k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="503.9" y="204.7" width="20.2" height="161.3" fill="#f0b03a"/><rect x="503.9" y="198.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="503.9" y="158.5" width="20.2" height="40.3" fill="#9b82f0"/><rect x="503.9" y="132.4" width="20.2" height="26.1" fill="#5b93ea"/><rect x="503.9" y="94.5" width="20.2" height="37.9" fill="#78716c"/><rect x="503.9" y="93.3" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:17"><title>12/11: ≈235k tokens · Documentación técnica 138k · ADR 5k · AI_LOG 37k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="532.1" y="202.4" width="20.2" height="163.6" fill="#f0b03a"/><rect x="532.1" y="196.4" width="20.2" height="5.9" fill="#e5394f"/><rect x="532.1" y="152.6" width="20.2" height="43.9" fill="#9b82f0"/><rect x="532.1" y="126.5" width="20.2" height="26.1" fill="#5b93ea"/><rect x="532.1" y="88.5" width="20.2" height="37.9" fill="#78716c"/><rect x="532.1" y="87.4" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:18"><title>13/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="560.2" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="560.2" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="560.2" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="560.2" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="560.2" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="560.2" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:19"><title>14/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="588.3" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="588.3" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="588.3" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="588.3" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="588.3" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="588.3" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:20"><title>15/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="616.4" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="616.4" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="616.4" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="616.4" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="616.4" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="616.4" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:21"><title>16/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="644.6" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="644.6" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="644.6" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="644.6" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="644.6" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="644.6" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:22"><title>17/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="672.7" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="672.7" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="672.7" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="672.7" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="672.7" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="672.7" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:23"><title>18/11: ≈237k tokens · Documentación técnica 139k · ADR 5k · AI_LOG 38k · Prompts 22k · todo/ y backlog 32k · Agentes 1k</title><rect x="700.8" y="201.2" width="20.2" height="164.8" fill="#f0b03a"/><rect x="700.8" y="195.3" width="20.2" height="5.9" fill="#e5394f"/><rect x="700.8" y="150.2" width="20.2" height="45.1" fill="#9b82f0"/><rect x="700.8" y="124.1" width="20.2" height="26.1" fill="#5b93ea"/><rect x="700.8" y="86.2" width="20.2" height="37.9" fill="#78716c"/><rect x="700.8" y="85.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:24"><title>19/11: ≈245k tokens · Documentación técnica 143k · ADR 5k · AI_LOG 41k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="728.9" y="196.4" width="20.2" height="169.6" fill="#f0b03a"/><rect x="728.9" y="190.5" width="20.2" height="5.9" fill="#e5394f"/><rect x="728.9" y="141.9" width="20.2" height="48.6" fill="#9b82f0"/><rect x="728.9" y="115.8" width="20.2" height="26.1" fill="#5b93ea"/><rect x="728.9" y="76.7" width="20.2" height="39.1" fill="#78716c"/><rect x="728.9" y="75.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:25"><title>20/11: ≈245k tokens · Documentación técnica 143k · ADR 5k · AI_LOG 41k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="757.1" y="196.4" width="20.2" height="169.6" fill="#f0b03a"/><rect x="757.1" y="190.5" width="20.2" height="5.9" fill="#e5394f"/><rect x="757.1" y="141.9" width="20.2" height="48.6" fill="#9b82f0"/><rect x="757.1" y="115.8" width="20.2" height="26.1" fill="#5b93ea"/><rect x="757.1" y="76.7" width="20.2" height="39.1" fill="#78716c"/><rect x="757.1" y="75.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:26"><title>21/11: ≈245k tokens · Documentación técnica 143k · ADR 5k · AI_LOG 41k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="785.2" y="196.4" width="20.2" height="169.6" fill="#f0b03a"/><rect x="785.2" y="190.5" width="20.2" height="5.9" fill="#e5394f"/><rect x="785.2" y="141.9" width="20.2" height="48.6" fill="#9b82f0"/><rect x="785.2" y="115.8" width="20.2" height="26.1" fill="#5b93ea"/><rect x="785.2" y="76.7" width="20.2" height="39.1" fill="#78716c"/><rect x="785.2" y="75.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:27"><title>22/11: ≈245k tokens · Documentación técnica 143k · ADR 5k · AI_LOG 41k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="813.3" y="196.4" width="20.2" height="169.6" fill="#f0b03a"/><rect x="813.3" y="190.5" width="20.2" height="5.9" fill="#e5394f"/><rect x="813.3" y="141.9" width="20.2" height="48.6" fill="#9b82f0"/><rect x="813.3" y="115.8" width="20.2" height="26.1" fill="#5b93ea"/><rect x="813.3" y="76.7" width="20.2" height="39.1" fill="#78716c"/><rect x="813.3" y="75.5" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:28"><title>23/11: ≈251k tokens · Documentación técnica 147k · ADR 5k · AI_LOG 43k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="841.4" y="191.7" width="20.2" height="174.3" fill="#f0b03a"/><rect x="841.4" y="185.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="841.4" y="134.8" width="20.2" height="51.0" fill="#9b82f0"/><rect x="841.4" y="108.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="841.4" y="69.6" width="20.2" height="39.1" fill="#78716c"/><rect x="841.4" y="68.4" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:29"><title>24/11: ≈251k tokens · Documentación técnica 147k · ADR 5k · AI_LOG 43k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="869.6" y="191.7" width="20.2" height="174.3" fill="#f0b03a"/><rect x="869.6" y="185.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="869.6" y="134.8" width="20.2" height="51.0" fill="#9b82f0"/><rect x="869.6" y="108.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="869.6" y="69.6" width="20.2" height="39.1" fill="#78716c"/><rect x="869.6" y="68.4" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:30"><title>25/11: ≈251k tokens · Documentación técnica 147k · ADR 5k · AI_LOG 43k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="897.7" y="191.7" width="20.2" height="174.3" fill="#f0b03a"/><rect x="897.7" y="185.8" width="20.2" height="5.9" fill="#e5394f"/><rect x="897.7" y="134.8" width="20.2" height="51.0" fill="#9b82f0"/><rect x="897.7" y="108.7" width="20.2" height="26.1" fill="#5b93ea"/><rect x="897.7" y="69.6" width="20.2" height="39.1" fill="#78716c"/><rect x="897.7" y="68.4" width="20.2" height="1.2" fill="#2bc0aa"/></g><g class="sb" style="--k:31"><title>26/11: ≈253k tokens · Documentación técnica 148k · ADR 5k · AI_LOG 44k · Prompts 22k · todo/ y backlog 33k · Agentes 1k</title><rect x="925.8" y="190.5" width="20.2" height="175.5" fill="#f0b03a"/><rect x="925.8" y="184.6" width="20.2" height="5.9" fill="#e5394f"/><rect x="925.8" y="132.4" width="20.2" height="52.2" fill="#9b82f0"/><rect x="925.8" y="106.3" width="20.2" height="26.1" fill="#5b93ea"/><rect x="925.8" y="67.2" width="20.2" height="39.1" fill="#78716c"/><rect x="925.8" y="66.0" width="20.2" height="1.2" fill="#2bc0aa"/></g><text style="--k:31" class="bt" x="935.9" y="60.0" text-anchor="middle">253</text>
-  <path class="tl" d="M92.2,339.4 L120.3,227.5 L289.1,155.4 L317.2,134.5 L345.3,75.7 L935.9,75.7" pathLength="1"/><g class="td" style="--k:0"><circle cx="92.2" cy="339.4" r="6"/><text x="104.2" y="345.4" text-anchor="start">14 <tspan>SP-75</tspan></text></g><g class="td" style="--k:1"><circle cx="120.3" cy="227.5" r="6"/><text x="130.3" y="215.5" text-anchor="start">73 <tspan>#81</tspan></text></g><g class="td" style="--k:2"><circle cx="289.1" cy="155.4" r="6"/><text x="279.1" y="175.4" text-anchor="end">111 <tspan>#107</tspan></text></g><g class="td" style="--k:3"><circle cx="317.2" cy="134.5" r="6"/><text x="327.2" y="122.5" text-anchor="start">122 <tspan>#116</tspan></text></g><g class="td" style="--k:4"><circle cx="345.3" cy="75.7" r="6"/><text x="335.3" y="95.7" text-anchor="end">153 <tspan>#164</tspan></text></g>
-</svg><div class="clegend"><span><i style="background:#f0b03a"></i>Documentación técnica</span><span><i style="background:#e5394f"></i>ADR</span><span><i style="background:#9b82f0"></i>AI_LOG</span><span><i style="background:#5b93ea"></i>Prompts</span><span><i style="background:#78716c"></i>todo/ y backlog</span><span><i style="background:#2bc0aa"></i>Agentes</span><span><i class="tli"></i>Pruebas de API (eje derecho)</span></div>
-      <p class="caption">Contexto: docs/, prompts/, todo/ y agentes en Git al final de cada día, ≈ caracteres ÷ 4. Pruebas: npm test registrado en AI_LOG.</p></div>
-  </div>
-</section>
-
-<section data-who="al" class="slide" aria-label="Commits en el arranque">
-  <div class="eyebrow r">24 · El arranque, en datos</div>
-  <h2 class="r" style="--i:1">Un día escribiendo contexto. <span class="red">Al siguiente, ×3.</span></h2>
-  <div class="cstats">
-    <div class="stat r" style="--i:2"><div class="v"><span data-n="28">0</span></div><div class="l"><b>26/10 · día 0</b> · documentación, backlog y prompts. Aún sin sesiones agénticas.</div></div>
-    <div class="stat hotstat r" style="--i:3"><div class="v"><span data-n="86">0</span></div><div class="l"><b>27/10 · día 1</b> · primeras 11 sesiones registradas en AI_LOG con el flujo.</div></div>
-    <div class="stat r" style="--i:4"><div class="v"><span data-n="183">0</span></div><div class="l"><b>Semana 1</b> · commits del Sprint 1, con el flujo agéntico desde el segundo día.</div></div>
-  </div>
-  <div class="cchart r" style="--i:5">
-    <div class="callout"><b>27/10</b> Arranca el flujo agéntico</div>
-    <div class="cbars"><div class="cb bar0" style="--h:32.6%;--k:0" title="26/10: 28 commits"><i><b>28</b></i><span>26/10</span></div><div class="cb bar1" style="--h:100.0%;--k:1" title="27/10: 86 commits"><i><b>86</b></i><span>27/10</span></div><div class="cb " style="--h:38.4%;--k:2" title="28/10: 33 commits"><i><b>33</b></i><span></span></div><div class="cb " style="--h:2.3%;--k:3" title="29/10: 2 commits"><i><b>2</b></i><span>29/10</span></div><div class="cb " style="--h:39.5%;--k:4" title="30/10: 34 commits"><i><b>34</b></i><span></span></div><div class="cb " style="--h:0.0%;--k:5" title="31/10: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:0.0%;--k:6" title="01/11: 0 commits"><i><b></b></i><span>01/11</span></div><div class="cb " style="--h:29.1%;--k:7" title="02/11: 25 commits"><i><b>25</b></i><span></span></div><div class="cb " style="--h:17.4%;--k:8" title="03/11: 15 commits"><i><b>15</b></i><span></span></div><div class="cb " style="--h:43.0%;--k:9" title="04/11: 37 commits"><i><b>37</b></i><span>04/11</span></div><div class="cb " style="--h:20.9%;--k:10" title="05/11: 18 commits"><i><b>18</b></i><span></span></div><div class="cb " style="--h:26.7%;--k:11" title="06/11: 23 commits"><i><b>23</b></i><span></span></div><div class="cb " style="--h:0.0%;--k:12" title="07/11: 0 commits"><i><b></b></i><span>07/11</span></div><div class="cb " style="--h:0.0%;--k:13" title="08/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:2.3%;--k:14" title="09/11: 2 commits"><i><b>2</b></i><span></span></div><div class="cb " style="--h:0.0%;--k:15" title="10/11: 0 commits"><i><b></b></i><span>10/11</span></div><div class="cb " style="--h:0.0%;--k:16" title="11/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:7.0%;--k:17" title="12/11: 6 commits"><i><b>6</b></i><span></span></div><div class="cb " style="--h:10.5%;--k:18" title="13/11: 9 commits"><i><b>9</b></i><span>13/11</span></div><div class="cb " style="--h:0.0%;--k:19" title="14/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:0.0%;--k:20" title="15/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:0.0%;--k:21" title="16/11: 0 commits"><i><b></b></i><span>16/11</span></div><div class="cb " style="--h:0.0%;--k:22" title="17/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:0.0%;--k:23" title="18/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:14.0%;--k:24" title="19/11: 12 commits"><i><b>12</b></i><span>19/11</span></div><div class="cb " style="--h:0.0%;--k:25" title="20/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:0.0%;--k:26" title="21/11: 0 commits"><i><b></b></i><span></span></div><div class="cb " style="--h:0.0%;--k:27" title="22/11: 0 commits"><i><b></b></i><span>22/11</span></div><div class="cb " style="--h:66.3%;--k:28" title="23/11: 57 commits"><i><b>57</b></i><span></span></div><div class="cb " style="--h:8.1%;--k:29" title="24/11: 7 commits"><i><b>7</b></i><span></span></div><div class="cb " style="--h:0.0%;--k:30" title="25/11: 0 commits"><i><b></b></i><span>25/11</span></div><div class="cb " style="--h:9.3%;--k:31" title="26/11: 8 commits"><i><b>8</b></i><span></span></div></div>
-  </div>
-  <div class="cweeks r" style="--i:6"><div><span>Semana 1 · 26/10–01/11</span><b>183</b></div><div><span>Semana 2 · 02–08/11</span><b>118</b></div><div><span>Semana 3 · 09–15/11</span><b>17</b></div><div><span>Semana 4 · 16–22/11</span><b>12</b></div><div><span>Semana 5 · 23–26/11</span><b>72</b></div></div>
-  <p class="caption r" style="--i:7">Commits por día en todas las ramas (git log --all), del 26/10 al 26/11/2026. Datos reales del repositorio.</p>
-</section>
-
-<section data-who="al" class="slide" aria-label="Resultados">
-  <div class="eyebrow r">25 · Resultados</div>
-  <h2 class="r" style="--i:1">Un mes de trabajo, <span class="red">medido en el repositorio</span>.</h2>
-  <div class="stats">
-    <div class="stat r" style="--i:2"><div class="v"><span data-n="381">0</span></div><div class="l">commits en el repositorio principal</div></div>
-    <div class="stat r" style="--i:3"><div class="v"><span data-n="200">0</span><small>+</small></div><div class="l">issues y pull requests trazadas</div></div>
-    <div class="stat r" style="--i:4"><div class="v"><span data-n="75">0</span></div><div class="l">documentos en <span class="mono">docs/</span>, 7 de ellos ADR</div></div>
-    <div class="stat r" style="--i:5"><div class="v"><span data-n="93">0</span></div><div class="l">sesiones asistidas registradas en AI_LOG</div></div>
-  </div>
-  <div class="cards c3" style="margin-top:14px">
-    <div class="card r" style="--i:6"><span class="k">Producto</span><p>Cuentas con sesiones revocables, proyectos, subida ZIP, análisis, grafo, resultados, informe y panel de administración.</p></div>
-    <div class="card r" style="--i:7"><span class="k">Proceso</span><p>17 prompts de módulo, 2 agentes de repositorio y 4 workflows de CI y despliegue.</p></div>
-    <div class="card r" style="--i:8"><span class="k">Equipo</span><p>Tres personas con áreas propias que trabajan en paralelo sin pisarse gracias a la misma documentación.</p></div>
-  </div>
-</section>
-
-<section data-who="al" class="slide end" aria-label="Cierre">
+<section data-who="ib" class="slide end" aria-label="Cierre">
   <div class="eyebrow r">Conclusión</div>
-  <h1 class="r" style="--i:1">Menos tokens.<br/><span class="grad">Más producto.</span></h1>
-  <p class="lead r" style="--i:2">El desarrollo agéntico no consiste en pedir más a la IA, sino en darle menos y mejor: contexto por capas, roles acotados, verificación automática y decisiones humanas.</p>
+  <h1 class="r" style="--i:1">El contexto justo.<br/><span class="grad">Y medido.</span></h1>
+  <p class="lead r" style="--i:2">Analizar, acordar, revisar y desarrollar. Ligero para lo sencillo, completo cuando haya riesgo.</p>
   <div class="row r" style="--i:3">
     <span class="pill"><span class="d"></span>github.com/SPICENODE/agentes-spicenode</span>
     <span class="pill">spicenode.github.io/agentes-spicenode</span>
